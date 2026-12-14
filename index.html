@@ -1,0 +1,4530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Rapor &amp; Ledger Qur'an — MTs Terpadu Al Ishlah Gorontalo</title>
+
+  <!-- Gaya Cetak Dinamis (F4 Portrait untuk Rapor / F4 Landscape untuk Ledger) -->
+  <style id="dynamic-print-page-style">
+    @page {
+      size: 215mm 330mm;
+      margin: 12mm 18mm 19mm 18mm;
+    }
+  </style>
+
+  <style>
+    /* =========================================================================
+       1. VARIABEL DESAIN & RESET GLOBAL (100% OFFLINE)
+       ========================================================================= */
+    :root {
+      --primary: #0b6e4f;
+      --primary-dark: #075039;
+      --primary-soft: #e7f5ef;
+      --gold: #c99422;
+      --gold-soft: #fdf6e4;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #dce3ec;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+
+      /* Variabel Tampilan Rapor & Ledger */
+      --rapor-body-size: 12pt;
+      --rapor-cell-pad: 4px 6px;
+      --rapor-line-height: 1.32;
+      --rapor-ttd-space: 52px;
+      --ledger-font-size: 12.5px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       2. HEADER & NAVIGASI SEDERHANA (4 MENU UTAMA)
+       ========================================================================= */
+    .app-header {
+      background: linear-gradient(135deg, #074f38 0%, #0b6e4f 65%, #0d825d 100%);
+      color: #ffffff;
+      padding: 12px 18px;
+      box-shadow: 0 3px 12px rgba(7, 79, 56, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .app-header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    .brand-logo svg, .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.11);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    /* =========================================================================
+       3. LAYOUT KONTEN & KOMPONEN UI
+       ========================================================================= */
+    .app-main {
+      max-width: 1360px;
+      margin: 16px auto 40px;
+      padding: 0 14px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    /* Ringkasan KPI Mini */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .kpi-val {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.15;
+    }
+
+    .kpi-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Form & Toolbar */
+    .filter-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      height: 36px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea.form-control {
+      height: auto;
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.14);
+    }
+
+    /* Tombol */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #ffffff;
+    }
+    .btn-gold:hover {
+      background: #a87a18;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: #b7e2d1;
+    }
+    .btn-soft:hover {
+      background: #d2eee2;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .btn-group button {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-right: 1px solid #e2e8f0;
+    }
+    .btn-group button:last-child {
+      border-right: none;
+    }
+    .btn-group button.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Sub-Tabs pada Data & Pengaturan */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .sub-tab-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .sub-pane {
+      display: none;
+    }
+    .sub-pane.active {
+      display: block;
+    }
+
+    /* Tabel Aplikasi */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th, .data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .data-table th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .ledger-table {
+      font-size: var(--ledger-font-size);
+    }
+    .ledger-table th, .ledger-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+    }
+
+    /* Badge Status */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-info { background: #e0f2fe; color: #075985; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    /* Panel Khusus Rekap Koordinator Qur'an */
+    .sync-box {
+      border: 1.5px solid #99d5bd;
+      background: #f2fbf7;
+      border-radius: 12px;
+      padding: 15px 16px;
+      margin-bottom: 18px;
+    }
+
+    .sync-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .sync-step-card {
+      background: #ffffff;
+      border: 1px solid #d7e7df;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .merge-report {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #86efac;
+      font-size: 12.5px;
+      color: #14532d;
+      display: none;
+    }
+
+    /* Kartu Pengaturan Logo (Horizontal) */
+    .logo-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .logo-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1px solid #dbe4ee;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      flex-wrap: wrap;
+    }
+
+    .logo-card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .logo-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .logo-thumb svg, .logo-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-meta-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .logo-meta-sub {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .logo-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-logo-upload {
+      background: #046c4e;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-logo-upload:hover {
+      background: #03543c;
+    }
+
+    .btn-logo-reset {
+      background: #f8fafc;
+      color: #1e293b;
+      border: 1px solid #d5dee8;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-logo-reset:hover {
+      background: #eef2f6;
+    }
+
+    /* Color Chip */
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .color-chip input[type="color"] {
+      width: 24px;
+      height: 24px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Layout Input Nilai (Split Grid) */
+    .grade-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grade-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .student-list-box {
+      max-height: 670px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .student-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eef2f6;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.12s;
+    }
+
+    .student-item:hover {
+      background: #f8fafc;
+    }
+
+    .student-item.active {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding-left: 8px;
+    }
+
+    .student-item-name {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .student-item-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .santun-row {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fcfdff;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .santun-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Halaqah Checklist Grid */
+    .halaqah-student-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .halaqah-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    .halaqah-check-item.checked {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* =========================================================================
+       3B. PENYEMPURNAAN TAMPILAN MOBILE / HP (LAYAR SENTUH)
+       ========================================================================= */
+    @media screen and (max-width: 768px) {
+      .app-header {
+        position: static;
+        padding: 10px 12px;
+      }
+
+      .app-header-inner {
+        gap: 10px;
+      }
+
+      .brand-logo {
+        width: 36px;
+        height: 36px;
+      }
+
+      .brand-title {
+        font-size: 14.5px;
+      }
+
+      .brand-sub {
+        font-size: 11px;
+      }
+
+      .nav-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+
+      .nav-btn {
+        justify-content: center;
+        text-align: center;
+        padding: 9px 8px;
+        font-size: 12px;
+        white-space: normal;
+        line-height: 1.25;
+        min-height: 40px;
+      }
+
+      .app-main {
+        margin: 10px auto 32px;
+        padding: 0 10px;
+      }
+
+      .card {
+        padding: 12px;
+        border-radius: 11px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .kpi-card {
+        padding: 10px 11px;
+      }
+
+      .kpi-val {
+        font-size: 18px;
+      }
+
+      .filter-bar {
+        gap: 8px;
+      }
+
+      .filter-bar .form-group {
+        flex: 1 1 100% !important;
+        width: 100%;
+      }
+
+      /* Ukuran font 16px mencegah auto-zoom saat kolom diklik di HP iPhone/Android */
+      .form-control {
+        height: 42px;
+        font-size: 16px;
+        padding: 8px 11px;
+      }
+
+      textarea.form-control {
+        font-size: 15.5px;
+      }
+
+      .btn {
+        min-height: 40px;
+        font-size: 13px;
+      }
+
+      .btn-sm {
+        min-height: 35px;
+        font-size: 12px;
+      }
+
+      .student-list-box {
+        max-height: 235px;
+      }
+
+      .student-item {
+        padding: 11px 12px;
+      }
+
+      .sub-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+
+      .sub-tab-btn {
+        text-align: center;
+        padding: 8px 8px;
+        font-size: 12px;
+        line-height: 1.25;
+      }
+
+      .logo-card {
+        padding: 12px;
+      }
+
+      .logo-card-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .halaqah-student-grid {
+        grid-template-columns: 1fr;
+        max-height: 280px;
+      }
+
+      .modal-box {
+        padding: 14px;
+      }
+
+      .toast-box {
+        left: 12px;
+        right: 12px;
+        bottom: 14px;
+        text-align: center;
+      }
+    }
+
+    /* =========================================================================
+       4. LEMBAR PRATINJAU & CETAK RAPOR PRESISI F4 (215mm x 330mm)
+       ========================================================================= */
+    .preview-stage {
+      background: #cbd5e1;
+      padding: 20px 12px;
+      border-radius: 12px;
+      overflow-x: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .rapor-page-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .rapor-scale-holder {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: visible;
+    }
+
+    .page-indicator-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      padding: 3px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+
+    .rapor-page {
+      width: 215mm;
+      min-height: 330mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 12mm 18mm 19mm 18mm;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.22);
+      position: relative;
+      font-size: var(--rapor-body-size);
+      line-height: var(--rapor-line-height);
+    }
+
+    /* Sandbox pengukuran offscreen untuk paginasi F4 akurat */
+    #measure-sandbox {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 179mm;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: -1;
+      background: #ffffff;
+    }
+
+    /* KOP Surat — Rapat di bagian atas tanpa ruang kosong berlebih */
+    .rapor-kop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      padding: 0 0 6px 0;
+      border-bottom: 3px solid #000000;
+      position: relative;
+    }
+
+    .rapor-kop::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -5px;
+      height: 1px;
+      background: #000000;
+    }
+
+    .rapor-kop-logo {
+      width: 74px;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rapor-kop-logo-right {
+      width: 2.77cm;
+      height: 2.21cm;
+    }
+
+    .rapor-kop-logo svg, .rapor-kop-logo img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .rapor-kop-center {
+      flex: 1;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .kop-yayasan {
+      font-size: 15pt;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .kop-madrasah {
+      font-size: 20pt;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin: 2px 0 3px 0;
+      padding: 0;
+    }
+
+    .kop-meta {
+      font-size: 9pt;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.28;
+    }
+
+    .kop-alamat {
+      font-size: 9pt;
+      font-weight: 400;
+      margin: 1px 0 0 0;
+      line-height: 1.25;
+    }
+
+    /* Judul Rapor & Identitas */
+    .rapor-title {
+      text-align: center;
+      font-size: var(--rapor-body-size);
+      font-weight: 700;
+      margin: 12px 0 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .rapor-identitas {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+      font-size: var(--rapor-body-size);
+      line-height: 1.3;
+    }
+
+    .rapor-identitas td {
+      padding: 1.5px 2px;
+      vertical-align: top;
+    }
+
+    /* Tabel Nilai & Capaian Resmi (5 Kolom Presisi) */
+    .rapor-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: var(--rapor-body-size);
+      line-height: var(--rapor-line-height);
+      border: 1px solid #000000;
+    }
+
+    .rapor-table thead {
+      display: table-header-group;
+    }
+
+    .rapor-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .rapor-table th, .rapor-table td {
+      border: 1px solid #000000;
+      padding: var(--rapor-cell-pad);
+      vertical-align: top;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    .rapor-table th {
+      background: #eaf2fb;
+      text-align: center;
+      font-weight: 700;
+      vertical-align: middle;
+      color: #000000;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Pastikan header NO & NILAI selalu utuh satu baris, tidak pernah terpecah huruf */
+    .rapor-table th.col-no,
+    .rapor-table th.col-nilai {
+      white-space: nowrap;
+      padding-left: 2px;
+      padding-right: 2px;
+    }
+
+    /* Sel tampilan gabungan hanya di dalam halaman yang sama; baris terakhir tiap halaman selalu tertutup penuh */
+    .cell-merge-top {
+      border-bottom: none !important;
+    }
+    .cell-merge-mid {
+      border-top: none !important;
+      border-bottom: none !important;
+    }
+    .cell-merge-bot {
+      border-top: none !important;
+    }
+
+    .td-center {
+      text-align: center;
+    }
+
+    .td-nilai {
+      text-align: center;
+      vertical-align: top !important;
+      font-weight: 700;
+      white-space: nowrap;
+      padding-left: 2px;
+      padding-right: 2px;
+    }
+
+    .td-capaian,
+    .td-desc {
+      text-align: left;
+    }
+
+    /* Blok Pengesahan Tanda Tangan (3 Kolom) — diberi ruang turun dari tabel akhir */
+    .rapor-ttd {
+      margin-top: 30px;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--rapor-body-size);
+      line-height: 1.3;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .rapor-ttd td {
+      width: 33.33%;
+      text-align: center;
+      vertical-align: top;
+      padding: 0 6px;
+    }
+
+    .ttd-space {
+      height: var(--rapor-ttd-space);
+    }
+
+    .ttd-name {
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    /* =========================================================================
+       5. MODAL & TOAST (PENGGANTI ALERT/CONFIRM)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       6. ATURAN CETAK PRESISI (PRINT MODE)
+       ========================================================================= */
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app-header,
+      .no-print,
+      .modal-backdrop,
+      .toast-box,
+      .page-indicator-pill,
+      #measure-sandbox {
+        display: none !important;
+      }
+
+      .app-main {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Mode Cetak Rapor F4 Portrait — Setiap .rapor-page pas 1 halaman fisik */
+      body.print-rapor .tab-pane {
+        display: none !important;
+      }
+      body.print-rapor #tab-preview {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body.print-rapor #tab-preview .card {
+        display: none !important;
+      }
+      body.print-rapor .preview-stage {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+        gap: 0 !important;
+      }
+      body.print-rapor .rapor-page-wrapper {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      body.print-rapor .rapor-page-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      body.print-rapor .rapor-scale-holder {
+        width: 100% !important;
+        height: auto !important;
+        display: block !important;
+      }
+      body.print-rapor .rapor-page {
+        width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+
+      /* Mode Cetak Ledger F4 Landscape */
+      body.print-ledger .tab-pane {
+        display: none !important;
+      }
+      body.print-ledger #tab-ledger {
+        display: block !important;
+      }
+      body.print-ledger #tab-ledger .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.print-ledger .print-only-header {
+        display: block !important;
+        text-align: center;
+        margin-bottom: 10px;
+      }
+      body.print-ledger .table-wrap {
+        border: none !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       HEADER APLIKASI & 4 MENU UTAMA
+       ========================================================================= -->
+  <header class="app-header no-print">
+    <div class="app-header-inner">
+      <div class="brand-box">
+        <div class="brand-logo" id="header-brand-logo"></div>
+        <div>
+          <div class="brand-title">e-Rapor &amp; Ledger Qur'an SIT</div>
+          <div class="brand-sub">MTs Terpadu Al Ishlah Gorontalo • Metode 'Ilman Wa Ruuhan (100% Offline)</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Menu Utama">
+        <button type="button" class="nav-btn active" data-tab="tab-input" onclick="switchTab('tab-input')">1. Input Nilai</button>
+        <button type="button" class="nav-btn" data-tab="tab-preview" onclick="switchTab('tab-preview')">2. Pratinjau &amp; Cetak Rapor (F4)</button>
+        <button type="button" class="nav-btn" data-tab="tab-ledger" onclick="switchTab('tab-ledger')">3. Ledger Nilai</button>
+        <button type="button" class="nav-btn" data-tab="tab-settings" onclick="switchTab('tab-settings')">4. Data &amp; Pengaturan</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- =======================================================================
+         TAB 1: INPUT NILAI & RINGKASAN PROGRES
+         ======================================================================= -->
+    <section id="tab-input" class="tab-pane active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Peserta Didik</span>
+          <span class="kpi-val" id="kpi-total-students">0</span>
+          <span class="kpi-note">12 Rombel (Kelas VII, VIII, IX)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Sudah Dinilai</span>
+          <span class="kpi-val" id="kpi-graded">0</span>
+          <span class="kpi-note" id="kpi-graded-pct">0% selesai</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Kelompok Halaqah Guru</span>
+          <span class="kpi-val" id="kpi-halaqah">0</span>
+          <span class="kpi-note">Siswa binaan lintas kelas/jenjang</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Semester &amp; Tahun</span>
+          <span class="kpi-val" style="font-size:17px;" id="kpi-semester">Ganjil 2025-2026</span>
+          <span class="kpi-note">Metode 'Ilman Wa Ruuhan</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filter-bar" style="margin-bottom:0;">
+          <div class="form-group" style="flex:1 1 210px;">
+            <label class="form-label">Filter Halaqah / Siswa Binaan Guru</label>
+            <select id="input-filter-halaqah" class="form-control" onchange="onInputFilterChange()">
+              <option value="">-- Semua Siswa (Berdasarkan Rombel) --</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:0 1 130px;">
+            <label class="form-label">Jenjang</label>
+            <select id="input-filter-jenjang" class="form-control" onchange="onInputJenjangChange()">
+              <option value="ALL">Semua Jenjang</option>
+              <option value="VII">Kelas VII</option>
+              <option value="VIII">Kelas VIII</option>
+              <option value="IX">Kelas IX</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1 1 210px;">
+            <label class="form-label">Rombel / Kelas</label>
+            <select id="input-filter-rombel" class="form-control" onchange="onInputFilterChange()"></select>
+          </div>
+          <div class="form-group" style="flex:1 1 190px;">
+            <label class="form-label">Cari Nama / NISN</label>
+            <input type="text" id="input-search" class="form-control" placeholder="Ketik nama siswa..." oninput="renderInputStudentList()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grade-layout">
+        <!-- Daftar Siswa Kiri -->
+        <div class="card" style="padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:13.5px;">Daftar Siswa (<span id="input-list-count">0</span>)</strong>
+            <span class="badge badge-info" id="input-active-scope">Semua</span>
+          </div>
+          <div class="student-list-box" id="input-student-list"></div>
+        </div>
+
+        <!-- Form Input Nilai Kanan -->
+        <div class="card" id="grade-editor-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="editor-student-name">Pilih Siswa di Sisi Kiri</h2>
+              <p class="card-sub" id="editor-student-meta">Klik salah satu nama siswa untuk mengisi capaian Fasih, Hafalan, dan 11 Indikator Santun.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="selectPrevStudent()">← Sebelumnya</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="generateAllAutoDesc()">Buat Auto-Deskripsi</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openSelectedInPreview()">Pratinjau Rapor</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveCurrentGrade()">Simpan Nilai</button>
+            </div>
+          </div>
+
+          <div id="grade-form-body" style="display:none;">
+            <!-- Bagian 1: FASIH -->
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                <strong style="color:var(--primary-dark);">1. FASIH — Target Jenjang: <span id="editor-target-fasih"></span></strong>
+                <button type="button" class="btn btn-outline btn-sm" onclick="autoDescFasih()">Auto-Deskripsi Fasih</button>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Capaian Akhir Fasih</label>
+                  <input type="text" id="in-fasih-capaian" class="form-control" placeholder="Contoh: Jilid 2 Halaman 27 / Qur'an" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nilai Fasih (0–100)</label>
+                  <input type="number" id="in-fasih-nilai" class="form-control" min="0" max="100" placeholder="86" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:8px;">
+                <label class="form-label">Deskripsi Fasih</label>
+                <textarea id="in-fasih-desc" class="form-control" placeholder="Deskripsi capaian bacaan tajwid &amp; kelancaran tilawah..."></textarea>
+              </div>
+            </div>
+
+            <!-- Bagian 2: HAFALAN -->
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                <strong style="color:var(--primary-dark);">2. HAFALAN — Target Jenjang: <span id="editor-target-hafalan"></span></strong>
+                <button type="button" class="btn btn-outline btn-sm" onclick="autoDescHafalan()">Auto-Deskripsi Hafalan</button>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Capaian Akhir Hafalan</label>
+                  <input type="text" id="in-hafalan-capaian" class="form-control" placeholder="Contoh: Hafal Juz 30, 29, 28, Surah Pilihan..." />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nilai Hafalan (0–100)</label>
+                  <input type="number" id="in-hafalan-nilai" class="form-control" min="0" max="100" placeholder="85" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:8px;">
+                <label class="form-label">Deskripsi Hafalan</label>
+                <textarea id="in-hafalan-desc" class="form-control" placeholder="Deskripsi capaian juz/surah hafalan dan kualitas muroja'ah..."></textarea>
+              </div>
+            </div>
+
+            <!-- Bagian 3: SANTUN (11 Indikator dalam 3 Sub-Kategori) -->
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <strong style="color:var(--primary-dark);">3. SANTUN (11 Indikator Adab Al Qur'an)</strong>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="setAllSantun('A')">Semua A</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="setAllSantun('B')">Semua B</button>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="autoDescAllSantun()">Refresh Deskripsi Santun</button>
+                </div>
+              </div>
+              <div id="editor-santun-list"></div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+              <button type="button" class="btn btn-outline" onclick="selectNextStudent()">Simpan &amp; Lanjut Siswa Berikutnya</button>
+              <button type="button" class="btn btn-primary" onclick="saveCurrentGrade()">Simpan Perubahan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: PRATINJAU & CETAK RAPOR (KERTAS F4 SIAP CETAK)
+         ======================================================================= -->
+    <section id="tab-preview" class="tab-pane">
+      <div class="card no-print">
+        <!-- Baris 1: Pilih Cakupan & Tombol Cetak -->
+        <div class="filter-bar">
+          <div class="form-group" style="flex:1 1 200px;">
+            <label class="form-label">Pilih Halaqah Guru (Opsional)</label>
+            <select id="preview-halaqah" class="form-control" onchange="onPreviewScopeChange()">
+              <option value="">-- Gunakan Filter Rombel --</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1 1 200px;">
+            <label class="form-label">Pilih Rombel / Kelas</label>
+            <select id="preview-rombel" class="form-control" onchange="onPreviewScopeChange()"></select>
+          </div>
+          <div class="form-group" style="flex:1 1 220px;">
+            <label class="form-label">Pilih Peserta Didik</label>
+            <select id="preview-student" class="form-control" onchange="renderRaporPreview()"></select>
+          </div>
+          <div class="form-group" style="flex:0 0 auto;">
+            <label class="form-label">Cetak Dokumen Resmi F4</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="printSingleRapor()">Cetak Rapor Siswa Ini</button>
+              <button type="button" class="btn btn-gold" onclick="printBatchRapor()">Cetak Massal 1 Kelompok/Rombel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 2: Pengaturan Ukuran Huruf, Jenis Huruf, Spasi Tabel & Warna Real-Time (Tanpa Input Margin) -->
+        <div class="filter-bar" style="margin-bottom:0; padding-top:10px; border-top:1px dashed var(--border);">
+          <div class="form-group" style="flex:0 1 235px;">
+            <label class="form-label">Ukuran Huruf Rapor: <strong id="quick-font-size-label">12 pt</strong></label>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="stepRaporFontSize(-1)" title="Perkecil huruf">A−</button>
+              <input type="range" id="quick-font-size-slider" min="7" max="16" step="0.5" value="12" style="flex:1; accent-color:var(--primary);" oninput="onQuickStyleChange()" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="stepRaporFontSize(1)" title="Perbesar huruf">A+</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="flex:0 1 175px;">
+            <label class="form-label">Jenis Huruf (Offline)</label>
+            <select id="quick-font-family" class="form-control" onchange="onQuickStyleChange()">
+              <option value="Calibri, 'Segoe UI', Arial, sans-serif">Calibri</option>
+              <option value="Arial, Helvetica, sans-serif">Arial</option>
+              <option value="'Times New Roman', Times, serif">Times New Roman</option>
+              <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+              <option value="'Segoe UI', Calibri, sans-serif">Segoe UI</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="flex:0 0 auto;">
+            <label class="form-label">Spasi Baris Tabel</label>
+            <div class="btn-group">
+              <button type="button" class="density-btn" data-density="compact" onclick="setTableDensity('compact')">Rapat</button>
+              <button type="button" class="density-btn active" data-density="standard" onclick="setTableDensity('standard')">Standar</button>
+              <button type="button" class="density-btn" data-density="spacious" onclick="setTableDensity('spacious')">Lega</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="flex:0 0 auto;">
+            <label class="form-label">Warna Huruf KOP &amp; Teks</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <label class="color-chip" title="Warna teks YAYASAN AL ISHLAH GORONTALO">
+                <input type="color" id="quick-color-yayasan" value="#0b8a3e" oninput="onQuickStyleChange()" />
+                <span>Yayasan</span>
+              </label>
+              <label class="color-chip" title="Warna teks MTs TERPADU AL ISHLAH">
+                <input type="color" id="quick-color-madrasah" value="#000000" oninput="onQuickStyleChange()" />
+                <span>MTs</span>
+              </label>
+              <label class="color-chip" title="Warna teks isi rapor">
+                <input type="color" id="quick-color-body" value="#000000" oninput="onQuickStyleChange()" />
+                <span>Isi</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Lembar Rapor F4 Terpaginasi -->
+      <div class="preview-stage" id="rapor-preview-container"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: LEDGER NILAI & EKSPOR EXCEL (.CSV)
+         ======================================================================= -->
+    <section id="tab-ledger" class="tab-pane">
+      <div class="card">
+        <div class="card-header no-print">
+          <div>
+            <h2 class="card-title">Ledger Nilai Pembelajaran Al Qur'an</h2>
+            <p class="card-sub">Rekapitulasi nilai Fasih, Hafalan, rata-rata, dan predikat 11 aspek Santun per Rombel atau per Halaqah Guru.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft" onclick="exportLedgerCSV()">Unduh Excel (.CSV)</button>
+            <button type="button" class="btn btn-primary" onclick="printLedger()">Cetak Ledger (F4 Landscape)</button>
+          </div>
+        </div>
+
+        <div class="filter-bar no-print">
+          <div class="form-group" style="flex:1 1 200px;">
+            <label class="form-label">Filter Halaqah Guru</label>
+            <select id="ledger-halaqah" class="form-control" onchange="renderLedgerTable()">
+              <option value="">-- Berdasarkan Rombel --</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:0 1 130px;">
+            <label class="form-label">Jenjang</label>
+            <select id="ledger-jenjang" class="form-control" onchange="onLedgerJenjangChange()">
+              <option value="ALL">Semua</option>
+              <option value="VII">Kelas VII</option>
+              <option value="VIII">Kelas VIII</option>
+              <option value="IX">Kelas IX</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1 1 210px;">
+            <label class="form-label">Rombel / Kelas</label>
+            <select id="ledger-rombel" class="form-control" onchange="renderLedgerTable()"></select>
+          </div>
+          <div class="form-group" style="flex:0 1 210px;">
+            <label class="form-label">Ukuran Huruf Layar Ledger: <strong id="ledger-font-label">12.5 px</strong></label>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="stepLedgerFontSize(-1)">A−</button>
+              <input type="range" id="ledger-font-slider" min="9" max="17" step="0.5" value="12.5" style="flex:1; accent-color:var(--primary);" oninput="onLedgerFontChange()" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="stepLedgerFontSize(1)">A+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="print-only-header">
+          <div style="font-size:14pt; font-weight:700;">LEDGER NILAI PEMBELAJARAN AL QUR'AN METODE "ILMAN WA RUUHAN"</div>
+          <div style="font-size:11pt;">MTs Terpadu Al Ishlah Gorontalo • <span id="ledger-print-subtitle"></span></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table ledger-table" id="ledger-table">
+            <thead>
+              <tr>
+                <th style="width:36px; text-align:center;">No</th>
+                <th>Nama Peserta Didik</th>
+                <th>NISN</th>
+                <th>Kelas</th>
+                <th>Capaian Fasih</th>
+                <th style="text-align:center;">Fasih</th>
+                <th>Capaian Hafalan</th>
+                <th style="text-align:center;">Hafalan</th>
+                <th style="text-align:center;">Rata2</th>
+                <th style="text-align:center;">Santun (11 Aspek)</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: DATA & PENGATURAN (TERPADU DALAM 4 SUB-MENU)
+         ======================================================================= -->
+    <section id="tab-settings" class="tab-pane">
+      <div class="card">
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab-btn active" data-sub="sub-halaqah" onclick="switchSubTab('sub-halaqah')">Halaqah / Siswa Binaan Guru</button>
+          <button type="button" class="sub-tab-btn" data-sub="sub-students" onclick="switchSubTab('sub-students')">Database Siswa &amp; NISN (<span id="db-total-badge">287</span>)</button>
+          <button type="button" class="sub-tab-btn" data-sub="sub-curriculum" onclick="switchSubTab('sub-curriculum')">Kurikulum &amp; Pejabat Pengesahan</button>
+          <button type="button" class="sub-tab-btn" data-sub="sub-logo" onclick="switchSubTab('sub-logo')">Logo KOP &amp; Rekap Koordinator</button>
+        </div>
+
+        <!-- SUB 1: HALAQAH / SISWA BINAAN GURU -->
+        <div id="sub-halaqah" class="sub-pane active">
+          <div class="card-header" style="border-bottom:none; padding-bottom:4px;">
+            <div>
+              <h3 class="card-title">Pengelolaan Halaqah / Siswa Binaan Guru Qur'an</h3>
+              <p class="card-sub">Setiap guru Qur'an dapat memilih 10–12 siswa gabungan dari beberapa rombel dalam satu jenjang (VII / VIII / IX). Setelah selesai input nilai, klik <strong>Kirim ke Koordinator</strong> untuk mengunduh file setoran halaqah.</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openHalaqahModal()">+ Buat Halaqah Baru</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:45px;">No</th>
+                  <th>Nama Halaqah / Kelompok</th>
+                  <th>Guru Qur'an Pengampu</th>
+                  <th>Jenjang</th>
+                  <th>Jumlah Siswa Binaan</th>
+                  <th style="width:310px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="halaqah-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUB 2: DATABASE SISWA & NISN -->
+        <div id="sub-students" class="sub-pane">
+          <div class="filter-bar">
+            <div class="form-group" style="flex:0 1 130px;">
+              <label class="form-label">Jenjang</label>
+              <select id="db-filter-jenjang" class="form-control" onchange="onDbJenjangChange()">
+                <option value="ALL">Semua</option>
+                <option value="VII">Kelas VII</option>
+                <option value="VIII">Kelas VIII</option>
+                <option value="IX">Kelas IX</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:1 1 210px;">
+              <label class="form-label">Rombel</label>
+              <select id="db-filter-rombel" class="form-control" onchange="renderStudentsTable()"></select>
+            </div>
+            <div class="form-group" style="flex:1 1 180px;">
+              <label class="form-label">Cari Nama / NISN</label>
+              <input type="text" id="db-search" class="form-control" placeholder="Ketik nama atau NISN..." oninput="renderStudentsTable()" />
+            </div>
+            <div class="form-group" style="flex:0 0 auto;">
+              <label class="form-label">Kelola Database</label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" onclick="openStudentModal()">+ Tambah Siswa</button>
+                <button type="button" class="btn btn-soft" onclick="openBulkImportModal()">Impor Massal / NISN</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:45px;">No</th>
+                  <th>Nama Peserta Didik</th>
+                  <th style="width:150px;">NISN</th>
+                  <th style="width:90px;">Jenjang</th>
+                  <th style="width:210px;">Rombel / Kelas</th>
+                  <th style="width:140px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUB 3: KURIKULUM PER JENJANG & PEJABAT PENGESAHAN -->
+        <div id="sub-curriculum" class="sub-pane">
+          <h3 class="card-title" style="margin-bottom:10px;">Identitas Tahun Pelajaran &amp; Pejabat Pengesahan</h3>
+          <div class="form-grid-2" style="margin-bottom:16px;">
+            <div class="form-group">
+              <label class="form-label">Semester</label>
+              <select id="set-semester" class="form-control">
+                <option value="Ganjil">Ganjil</option>
+                <option value="Genap">Genap</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tahun Pelajaran</label>
+              <input type="text" id="set-tahun" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tempat &amp; Tanggal Rapor</label>
+              <input type="text" id="set-tanggal" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Metode Belajar</label>
+              <input type="text" id="set-metode" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Kepala Madrasah</label>
+              <input type="text" id="set-kepala" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Koordinator Qur'an</label>
+              <input type="text" id="set-koordinator" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Guru Mata Pelajaran (Default jika bukan di Halaqah)</label>
+              <input type="text" id="set-guru" class="form-control" />
+            </div>
+          </div>
+
+          <h3 class="card-title" style="margin-bottom:8px;">Target Kurikulum Qur'an per Jenjang (Kelas VII, VIII, dan IX)</h3>
+          <div id="curriculum-settings-list"></div>
+
+          <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+            <button type="button" class="btn btn-primary" onclick="saveCurriculumSettings()">Simpan Pengaturan Kurikulum &amp; Pejabat</button>
+          </div>
+        </div>
+
+        <!-- SUB 4: LOGO KOP, REKAP KOORDINATOR (MERGE MULTI-GURU) & BACKUP -->
+        <div id="sub-logo" class="sub-pane">
+          <!-- Panel Rekap Gabung Nilai Guru Halaqah -->
+          <div class="sync-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <div>
+                <h3 class="card-title" style="color:var(--primary-dark);">Rekap &amp; Gabung Data Nilai dari Banyak Guru Halaqah (100% Offline)</h3>
+                <p class="card-sub">Alur pengumpulan nilai dari laptop masing-masing guru halaqah ke laptop Koordinator Qur'an tanpa saling menimpa nilai guru lain.</p>
+              </div>
+              <span class="badge badge-ok">Smart Merge Anti-Timpa</span>
+            </div>
+
+            <div class="sync-steps">
+              <div class="sync-step-card">
+                <div>
+                  <div style="font-weight:700; font-size:13.5px; color:#0f172a; margin-bottom:4px;">Langkah 1 — Di Laptop Guru Halaqah</div>
+                  <div style="font-size:12.5px; color:var(--text-muted);">Setelah selesai mengisi nilai siswa binaan, klik tombol di bawah ini (atau tombol <em>Kirim ke Koordinator</em> pada tabel Halaqah), lalu kirim file <code>.json</code> hasil unduhan ke Koordinator Qur'an via WhatsApp/Flashdisk.</div>
+                </div>
+                <div>
+                  <button type="button" class="btn btn-soft" onclick="exportMyGradedSubmission()">Ekspor Nilai Halaqah Saya (.JSON)</button>
+                </div>
+              </div>
+
+              <div class="sync-step-card">
+                <div>
+                  <div style="font-weight:700; font-size:13.5px; color:#0f172a; margin-bottom:4px;">Langkah 2 — Di Laptop Koordinator Qur'an</div>
+                  <div style="font-size:12.5px; color:var(--text-muted);">Kumpulkan semua file <code>.json</code> dari guru halaqah dalam satu folder, lalu klik tombol di bawah ini dan <strong>blok semua file guru sekaligus</strong>. Nilai &amp; data halaqah akan digabung otomatis!</div>
+                </div>
+                <div>
+                  <input type="file" id="merge-teacher-files" accept=".json,application/json" multiple style="display:none;" onchange="mergeTeacherJSONFiles(this)" />
+                  <button type="button" class="btn btn-primary" onclick="document.getElementById('merge-teacher-files').click()">Gabung File Nilai Guru (Bisa Pilih Banyak File)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="merge-report" id="merge-report-box"></div>
+          </div>
+
+          <h3 class="card-title" style="margin-bottom:4px;">Pengaturan Logo KOP Rapor (Kiri &amp; Kanan)</h3>
+          <p class="card-sub" style="margin-bottom:12px;">Gunakan logo resmi bawaan atau unggah file gambar PNG/JPG sendiri. Semua perubahan tersimpan 100% offline di browser.</p>
+
+          <div class="logo-cards-grid">
+            <!-- Kartu Logo Kiri -->
+            <div class="logo-card">
+              <div class="logo-card-left">
+                <div class="logo-thumb" id="logo-preview-left"></div>
+                <div>
+                  <div class="logo-meta-title">Logo Kiri (Madrasah)</div>
+                  <div class="logo-meta-sub" id="logo-status-left">Logo resmi Al Ishlah terpasang.</div>
+                </div>
+              </div>
+              <div class="logo-card-actions">
+                <input type="file" id="upload-logo-left" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleLogoUpload('left', this)" />
+                <button type="button" class="btn-logo-upload" onclick="document.getElementById('upload-logo-left').click()">Ganti PNG</button>
+                <button type="button" class="btn-logo-reset" onclick="resetLogo('left')">Bawaan</button>
+              </div>
+            </div>
+
+            <!-- Kartu Logo Kanan -->
+            <div class="logo-card">
+              <div class="logo-card-left">
+                <div class="logo-thumb" id="logo-preview-right"></div>
+                <div>
+                  <div class="logo-meta-title">Logo Kanan ('Ilman Wa Ruuhan)</div>
+                  <div class="logo-meta-sub" id="logo-status-right">Logo resmi 'Ilman Wa Ruuhan terpasang.</div>
+                </div>
+              </div>
+              <div class="logo-card-actions">
+                <input type="file" id="upload-logo-right" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleLogoUpload('right', this)" />
+                <button type="button" class="btn-logo-upload" onclick="document.getElementById('upload-logo-right').click()">Ganti PNG</button>
+                <button type="button" class="btn-logo-reset" onclick="resetLogo('right')">Bawaan</button>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;" />
+
+          <h3 class="card-title" style="margin-bottom:6px;">Backup Penuh &amp; Pulihkan Data Aplikasi (Offline JSON)</h3>
+          <p class="card-sub" style="margin-bottom:12px;">Gunakan tombol di bawah ini untuk mencadangkan seluruh database Koordinator Qur'an secara utuh atau memindahkan seluruh data ke komputer baru.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" onclick="exportBackupJSON()">Unduh Backup Penuh (.JSON)</button>
+            <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(this)" />
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('import-json-file').click()">Pulihkan Backup Penuh (Timpa Semua)</button>
+            <button type="button" class="btn btn-danger" onclick="confirmResetApp()">Reset Data ke Awal</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SANDBOX PENGUKURAN TINGGI HALAMAN F4 OFFSCREEN -->
+  <div id="measure-sandbox" aria-hidden="true"></div>
+
+  <!-- =========================================================================
+       MODAL: HALAQAH / SISWA BINAAN GURU
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-halaqah">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-halaqah-title">Buat Halaqah / Siswa Binaan Guru</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-halaqah')">Tutup</button>
+      </div>
+      <input type="hidden" id="hal-edit-id" />
+      <div class="form-grid-2" style="margin-bottom:10px;">
+        <div class="form-group">
+          <label class="form-label">Nama Kelompok Halaqah</label>
+          <input type="text" id="hal-name" class="form-control" placeholder="Contoh: Halaqah VII-A (Ust. Ahmad)" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Guru Qur'an Pengampu</label>
+          <input type="text" id="hal-teacher" class="form-control" placeholder="Contoh: Novriyanti Akuba, SE" />
+        </div>
+      </div>
+      <div class="filter-bar" style="margin-bottom:8px;">
+        <div class="form-group" style="flex:0 1 160px;">
+          <label class="form-label">Pilih 1 Jenjang</label>
+          <select id="hal-jenjang" class="form-control" onchange="renderHalaqahStudentPicker()">
+            <option value="VII">Kelas VII</option>
+            <option value="VIII">Kelas VIII</option>
+            <option value="IX">Kelas IX</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:1 1 200px;">
+          <label class="form-label">Cari Siswa di Jenjang Ini</label>
+          <input type="text" id="hal-search" class="form-control" placeholder="Filter nama atau rombel..." oninput="renderHalaqahStudentPicker()" />
+        </div>
+        <div class="form-group" style="flex:0 0 auto;">
+          <span class="badge badge-ok" id="hal-selected-count" style="height:36px; padding:0 12px;">0 siswa dipilih</span>
+        </div>
+      </div>
+      <div class="halaqah-student-grid" id="hal-student-picker"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-halaqah')">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="saveHalaqah()">Simpan Halaqah</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: TAMBAH / EDIT SISWA
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-student">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-student-title">Tambah Peserta Didik</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-student')">Tutup</button>
+      </div>
+      <input type="hidden" id="stu-edit-id" />
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label">Nama Lengkap Peserta Didik</label>
+        <input type="text" id="stu-name" class="form-control" placeholder="Nama lengkap sesuai data madrasah" />
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label">NISN (10 Digit)</label>
+        <input type="text" id="stu-nisn" class="form-control" placeholder="Contoh: 0114776379" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Jenjang</label>
+          <select id="stu-jenjang" class="form-control" onchange="syncStudentModalRombels()">
+            <option value="VII">Kelas VII</option>
+            <option value="VIII">Kelas VIII</option>
+            <option value="IX">Kelas IX</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rombel / Kelas</label>
+          <select id="stu-rombel" class="form-control"></select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-student')">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="saveStudentModal()">Simpan Siswa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: IMPOR MASSAL / UPDATE NISN DARI EXCEL/CSV
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-import">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Impor Massal Siswa / Pembaruan NISN</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-import')">Tutup</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">
+        Tempel data dari Excel (dipisah Tab, Koma, atau Titik Koma) dengan format per baris:<br />
+        <code>Nama Siswa [Tab] NISN [Tab] Rombel (opsional)</code><br />
+        Jika nama siswa sudah ada di database, NISN akan otomatis diperbarui.
+      </p>
+      <textarea id="bulk-import-text" class="form-control" style="min-height:180px; font-family:monospace; font-size:12px;" placeholder="Abdan Khayri A Kango&#9;0144297572&#9;VII Abu Bakar Ash Siddiq"></textarea>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-import')">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="processBulkImport()">Proses Impor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL KONFIRMASI KUSTOM (TANPA window.confirm)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-confirm">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="confirm-title">Konfirmasi</h3>
+      </div>
+      <p id="confirm-message" style="margin:0; font-size:13.5px; color:var(--text-muted);"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-confirm')">Batal</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div class="toast-box" id="toast-box"></div>
+
+  <script>
+    /* =========================================================================
+       1. LOGO VEKTOR SVG BAWAAN (100% OFFLINE — SESUAI GAMBAR LAMPIRAN)
+       ========================================================================= */
+    const SVG_LOGO_AL_ISHLAH = `
+      <svg viewBox="0 0 240 245" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Yayasan Al Ishlah Gorontalo">
+        <defs>
+          <path id="alishlah-arc-path" d="M 14,196 Q 120,242 226,196" fill="none" />
+        </defs>
+        <!-- Menara Kanan + Kubah Hijau -->
+        <path d="M 205,28 C 199,22 199,15 206,11 C 211,8 214,4 215,1 C 216,4 219,8 224,11 C 231,15 231,22 225,28 Z" fill="#008c3a"/>
+        <polygon points="199,28 231,28 224,35 206,35" fill="#0b1218"/>
+        <polygon points="208,35 222,35 222,162 232,174 208,174" fill="#0b1218"/>
+        <!-- Kubah Besar Hijau -->
+        <path d="M 27,104 C 46,42 156,42 175,104 Z" fill="#008c3a" stroke="#0b1218" stroke-width="2.5"/>
+        <!-- Atap & Dasar Kubah -->
+        <polygon points="10,93 26,104 176,104 192,93 192,115 10,115" fill="#0b1218"/>
+        <!-- Kaligrafi Kufic Al-Ishlah -->
+        <g fill="#0b1218">
+          <path d="M 10,121 L 47,121 L 47,156 L 19,156 L 19,165 L 47,165 L 47,174 L 10,174 L 10,147 L 38,147 L 38,130 L 19,130 L 19,141 L 10,141 Z"/>
+          <path d="M 55,121 L 64,121 L 64,148 L 83,148 L 83,121 L 92,121 L 92,174 L 55,174 L 55,165 L 83,165 L 83,157 L 55,157 Z"/>
+          <path d="M 92,121 L 146,121 L 146,174 L 109,174 L 103,167 L 97,174 L 92,174 Z M 101,130 L 101,158 L 137,158 L 137,130 Z"/>
+          <path d="M 155,121 L 164,121 L 164,148 L 183,148 L 183,121 L 192,121 L 192,174 L 155,174 L 155,165 L 183,165 L 183,157 L 155,157 Z"/>
+        </g>
+        <!-- Tulisan Arab Melengkung: مؤسسة تنمية طاقة الأمة -->
+        <text fill="#0b1218" font-family="'Traditional Arabic', 'Amiri', 'Times New Roman', serif" font-size="25" font-weight="700" direction="rtl">
+          <textPath href="#alishlah-arc-path" startOffset="50%" text-anchor="middle">مؤسسة تنمية طاقة الأمة</textPath>
+        </text>
+      </svg>
+    `;
+
+    const SVG_LOGO_ILMAN = `
+      <svg viewBox="2 18 236 204" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Metode Baca Qur'an Terpadu Ilman Wa Ruuhan">
+        <defs>
+          <linearGradient id="iwr-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f2d04e"/>
+            <stop offset="50%" stop-color="#c99c14"/>
+            <stop offset="100%" stop-color="#9e7407"/>
+          </linearGradient>
+          <linearGradient id="iwr-green-l" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0b6623"/>
+            <stop offset="100%" stop-color="#044715"/>
+          </linearGradient>
+          <linearGradient id="iwr-green-r" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0d7a2b"/>
+            <stop offset="100%" stop-color="#044715"/>
+          </linearGradient>
+        </defs>
+        <path d="M 120,22 L 143,66 L 120,92 L 97,66 Z" fill="url(#iwr-gold)"/>
+        <line x1="120" y1="22" x2="120" y2="57" stroke="#ffffff" stroke-width="2.6"/>
+        <circle cx="120" cy="60" r="4.6" fill="#ffffff"/>
+        <path d="M 52,55 C 78,61 102,78 120,108 L 120,122 C 97,122 72,118 52,111 Z" fill="url(#iwr-green-l)"/>
+        <path d="M 188,55 C 162,61 138,78 120,108 L 120,122 C 143,122 168,118 188,111 Z" fill="url(#iwr-green-r)"/>
+        <path d="M 54,112 C 102,126 168,118 228,46 C 194,104 148,140 97,146 C 85,131 70,120 54,112 Z" fill="url(#iwr-gold)"/>
+        <path d="M 99,150 C 146,144 188,116 223,67 C 192,123 151,158 106,164 Z" fill="url(#iwr-gold)"/>
+        <text x="120" y="191" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="13.5" font-weight="600" fill="#111111" letter-spacing="0.4">METODE BACA QUR'AN TERPADU</text>
+        <text x="120" y="216" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="22.5" font-weight="700" fill="#000000" letter-spacing="0.6">'ILMAN WA RUUHAN</text>
+      </svg>
+    `;
+
+    /* =========================================================================
+       2. KONSTANTA ROMBEL, KURIKULUM PER JENJANG & 11 INDIKATOR SANTUN
+       ========================================================================= */
+    const ROMBELS_BY_JENJANG = {
+      VII: [
+        'VII Abu Bakar Ash Siddiq',
+        'VII Umar bin Khatab',
+        'VII Utsman bin Affan',
+        'VII Ali bin Abi Thalib'
+      ],
+      VIII: [
+        'VIII Zubair bin Awwam',
+        'VIII Abdurrahman',
+        'VIII Thalhah',
+        "VIII Sa'ad"
+      ],
+      IX: [
+        "IX Sa'id bin Zaid",
+        'IX Abu Ubaidah bin Jarrah',
+        'IX Bilal bin Rabbah',
+        'IX Khalid bin Walid'
+      ]
+    };
+
+    const ALL_ROMBELS = [
+      ...ROMBELS_BY_JENJANG.VII,
+      ...ROMBELS_BY_JENJANG.VIII,
+      ...ROMBELS_BY_JENJANG.IX
+    ];
+
+    const DEFAULT_CURRICULUM = {
+      VII: {
+        fasihTarget: 'Menguasai Bacaan Jilid 2',
+        fasihDefaultCapaian: 'Jilid 2 Halaman 27',
+        hafalanTarget: 'Hafal Juz 30, 29, Surah Pilihan & Juz 28',
+        hafalanDefaultCapaian: 'Hafal Juz 30, 29, 28, Surah Pilihan'
+      },
+      VIII: {
+        fasihTarget: 'Menguasai Bacaan Jilid 2',
+        fasihDefaultCapaian: 'Jilid 2 Halaman 11',
+        hafalanTarget: 'Hafal Juz 30, 29, Surah Pilihan & Juz 28',
+        hafalanDefaultCapaian: 'Hafal Juz 30, 29, dan 28 (QS. Al Mujadalah sampai As Shaf)'
+      },
+      IX: {
+        fasihTarget: 'Menguasai Bacaan Tajwid Ghorib',
+        fasihDefaultCapaian: "Qur'an",
+        hafalanTarget: 'Hafal Juz 30, 29, 28, 1 & Surah Pilihan',
+        hafalanDefaultCapaian: 'Hafal Juz 30, 29, 28, Surah Pilihan, 1 dan 2 (Al Baqarah ayat 237)'
+      }
+    };
+
+    const SANTUN_INDICATORS = [
+      {
+        key: 's1',
+        group: '1 Sikap taat Kepada Allah',
+        capaian: 'Peserta didik mampu membiasakan diri tilawah dan mengulang hafalan, serta membaca terjemahan dirumah sesuai jadwal dan target yang telah dibuat sendiri',
+        descA: "Masyaa Allah, Ananda sudah sangat konsisten dalam membiasakan diri & mengajak orang lain untuk mengulang bacaan dan hafalan Qur'annya di rumah.",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk mengulang bacaan dan hafalan Qur'annya di rumah.",
+        descC: "Ananda mulai membiasakan diri untuk mengulang bacaan dan hafalan Qur'annya di rumah dengan pendampingan.",
+        descD: "Ananda masih perlu bimbingan dan motivasi rutin untuk membiasakan diri tilawah dan mengulang hafalan Qur'annya di rumah."
+      },
+      {
+        key: 's2',
+        group: "2 Sikap memuliakan Al Qur'an",
+        capaian: 'Peserta didik mampu membawa & meletakkannya dengan benar yaitu membawa di dada dengan tangan kanan dan meletakkan di tempat yang lebih tinggi/layak (bukan di lantai).',
+        descA: "Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri & mengajak orang lain untuk membawa & meletakkan Al Qur'an dengan benar yaitu membawa di dada dengan tangan kanan dan meletakkan di tempat yang lebih tinggi/layak (bukan di lantai).",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk membawa & meletakkan Al Qur'an dengan benar yaitu membawa di dada dengan tangan kanan dan meletakkan di tempat yang lebih tinggi/layak (bukan di lantai).",
+        descC: "Ananda mulai membiasakan diri untuk membawa & meletakkan Al Qur'an dengan benar di tempat yang lebih tinggi/layak.",
+        descD: "Ananda masih perlu diingatkan secara rutin dalam membawa & meletakkan Al Qur'an dengan benar di tempat yang layak."
+      },
+      {
+        key: 's3',
+        group: "2 Sikap memuliakan Al Qur'an",
+        capaian: "Peserta didik mampu membiasakan diri berwudhu dengan tertib sebelum membaca Al Qur'an.",
+        descA: "Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri & mengajak orang lain untuk berwudhu dengan tertib sebelum membaca Al Qur'an.",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk berwudhu dengan tertib sebelum membaca Al Qur'an.",
+        descC: "Ananda mulai membiasakan diri untuk berwudhu dengan tertib sebelum membaca Al Qur'an.",
+        descD: "Ananda masih perlu diingatkan untuk berwudhu dengan tertib sebelum membaca Al Qur'an."
+      },
+      {
+        key: 's4',
+        group: "2 Sikap memuliakan Al Qur'an",
+        capaian: "Peserta didik mampu membiasakan diri berpakaian rapi, bersih, dan wangi saat pembelajaran Al Qur'an.",
+        descA: "Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri & mengajak orang lain untuk berpakaian rapi, bersih, dan wangi saat pembelajaran Al Qur'an.",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk berpakaian rapi, bersih, dan wangi saat pembelajaran Al Qur'an.",
+        descC: "Ananda mulai membiasakan diri untuk berpakaian rapi, bersih, dan wangi saat pembelajaran Al Qur'an.",
+        descD: "Ananda masih perlu diarahkan agar selalu berpakaian rapi, bersih, dan wangi saat pembelajaran Al Qur'an."
+      },
+      {
+        key: 's5',
+        group: "2 Sikap memuliakan Al Qur'an",
+        capaian: "Peserta didik mampu membiasakan diri berdo'a dan memahami artinya sebelum pembelajaran Al Qur'an dengan benar dan khusyu.",
+        descA: "Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri & mengajak orang lain untuk berdo'a dan memahami artinya sebelum pembelajaran Al Qur'an dengan benar dan khusyu.",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk berdo'a dan memahami artinya sebelum pembelajaran Al Qur'an dengan benar dan khusyu.",
+        descC: "Ananda mulai membiasakan diri untuk berdo'a sebelum pembelajaran Al Qur'an dengan benar dan khusyu.",
+        descD: "Ananda masih perlu bimbingan untuk berdo'a dengan benar dan khusyu sebelum pembelajaran Al Qur'an."
+      },
+      {
+        key: 's6',
+        group: "2 Sikap memuliakan Al Qur'an",
+        capaian: "Peserta didik mampu membiasakan diri mendengarkan dan menyimak dengan khusyu ketika orang lain sedang membaca jilid/Al Qur'an.",
+        descA: "Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri & mengajak orang lain untuk mendengarkan dan menyimak dengan khusyu ketika orang lain sedang membaca jilid/Al Qur'an.",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk mendengarkan dan menyimak dengan khusyu ketika orang lain sedang membaca jilid/Al Qur'an.",
+        descC: "Ananda mulai membiasakan diri untuk mendengarkan dan menyimak ketika orang lain sedang membaca jilid/Al Qur'an.",
+        descD: "Ananda masih perlu diingatkan agar fokus mendengarkan dan menyimak dengan khusyu saat orang lain membaca jilid/Al Qur'an."
+      },
+      {
+        key: 's7',
+        group: '3 Adab terhadap sesama',
+        capaian: 'Peserta didik mampu membiasakan diri mencium tangan ketika bertemu orang tua dan guru, serta sering mendoakan keduanya terutama setelah sholat.',
+        descA: 'Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri mencium tangan ketika bertemu orang tua dan guru, serta sering mendoakan keduanya terutama setelah sholat.',
+        descB: 'Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri mencium tangan ketika bertemu orang tua dan guru, serta sering mendoakan keduanya terutama setelah sholat.',
+        descC: 'Ananda mulai membiasakan diri mencium tangan ketika bertemu orang tua dan guru serta mendoakan keduanya.',
+        descD: 'Ananda masih perlu bimbingan untuk membiasakan diri mencium tangan orang tua dan guru serta mendoakan keduanya.'
+      },
+      {
+        key: 's8',
+        group: '3 Adab terhadap sesama',
+        capaian: "Peserta didik mampu membiasakan diri mengucapkan kata terima kasih, meminta tolong dan meminta maaf saat belajar Al Qur'an.",
+        descA: "Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri & mengajak orang lain untuk mengucapkan kata terima kasih, meminta tolong dan meminta maaf saat belajar Al Qur'an.",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk mengucapkan kata terima kasih, meminta tolong dan meminta maaf saat belajar Al Qur'an.",
+        descC: "Ananda mulai membiasakan diri untuk mengucapkan kata terima kasih, meminta tolong dan meminta maaf saat belajar Al Qur'an.",
+        descD: "Ananda masih perlu bimbingan untuk membiasakan diri mengucapkan kata terima kasih, meminta tolong dan meminta maaf."
+      },
+      {
+        key: 's9',
+        group: '3 Adab terhadap sesama',
+        capaian: "Peserta didik mampu membiasakan diri meminta izin saat menggunakan barang milik orang lain ketika pembelajaran Al Qur'an.",
+        descA: "Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri & mengajak orang lain untuk meminta izin saat menggunakan barang milik orang lain ketika pembelajaran Al Qur'an.",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk meminta izin saat menggunakan barang milik orang lain ketika pembelajaran Al Qur'an.",
+        descC: "Ananda mulai membiasakan diri untuk meminta izin saat menggunakan barang milik orang lain ketika pembelajaran Al Qur'an.",
+        descD: "Ananda masih perlu diingatkan untuk selalu meminta izin saat menggunakan barang milik orang lain."
+      },
+      {
+        key: 's10',
+        group: '3 Adab terhadap sesama',
+        capaian: "Peserta didik mampu membiasakan diri bersikap sabar dalam menunggu giliran, menyelesaikan target tilawah/hafalan, atau mengulang bacaan/hafalan untuk perbaikan saat pembelajaran Al Qur'an.",
+        descA: "Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri & mengajak orang lain untuk bersikap sabar menunggu giliran, menyelesaikan target tilawah/hafalan, atau mengulang bacaan/hafalan untuk perbaikan saat pembelajaran Al Qur'an.",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk menunggu giliran, menyelesaikan target tilawah/hafalan, atau mengulang bacaan/hafalan untuk perbaikan saat pembelajaran Al Qur'an.",
+        descC: "Ananda mulai membiasakan diri bersikap sabar dalam menunggu giliran dan menyelesaikan target tilawah/hafalan.",
+        descD: "Ananda masih perlu bimbingan agar lebih sabar dalam menunggu giliran dan mengulang bacaan/hafalan untuk perbaikan."
+      },
+      {
+        key: 's11',
+        group: '3 Adab terhadap sesama',
+        capaian: "Peserta didik mampu membiasakan diri menjaga tempat belajar tetap rapi, bersih, dan tenang saat pembelajaran Al Qur'an.",
+        descA: "Masyaa Allah, Ananda sudah konsisten dalam membiasakan diri & mengajak orang lain untuk menjaga tempat belajar tetap rapi, bersih, dan tenang saat pembelajaran Al Qur'an.",
+        descB: "Alhamdulillah, Ananda sudah konsisten dalam membiasakan diri untuk menjaga tempat belajar tetap rapi, bersih, dan tenang saat pembelajaran Al Qur'an.",
+        descC: "Ananda mulai membiasakan diri untuk menjaga tempat belajar tetap rapi, bersih, dan tenang saat pembelajaran Al Qur'an.",
+        descD: "Ananda masih perlu diingatkan agar selalu menjaga tempat belajar tetap rapi, bersih, dan tenang."
+      }
+    ];
+
+    /* =========================================================================
+       3. DATABASE RESMI 287 PESERTA DIDIK + NISN (12 ROMBEL — DATA & NISN SISWA.pdf)
+       ========================================================================= */
+    const RAW_STUDENTS_BY_ROMBEL = {
+      'VII Abu Bakar Ash Siddiq': [
+        ['0144297572', 'Abdan Khayri A Kango'],
+        ['3146693027', 'Akmal Assiddiq Abdini'],
+        ['3140141225', 'Faiz Zaky Imamulhakim'],
+        ['3148674923', 'Keenan Attaya Supu'],
+        ['0146482600', 'Khalifa Rabbani Yusuf'],
+        ['3137071841', 'Malik Abyan'],
+        ['3145602549', 'Mohamad Fadlan Latif'],
+        ['3138017576', 'Muh. Abrar Ridho Harun'],
+        ['0146894284', 'Muhammad Hafizh adnin'],
+        ['3143166071', 'Muhammad Rayyan Ridwantoro'],
+        ['3147016149', 'Muhammad Amir Akmal Antuli'],
+        ['0146327489', 'Rasya Nandika Putra Yasin'],
+        ['0131793247', 'Rishad El Danish Wahyudi'],
+        ['3136390666', 'Wino Putra Sahidina'],
+        ['3135536912', 'Adelia Fatiaturahma Afidenaya Cakur'],
+        ['3132025315', 'Anggun Langita'],
+        ['3142721977', 'Anindhita Azzahra'],
+        ['3144639086', 'Atthiyyah Zhafirah Mustafa'],
+        ['3148680227', 'Evania Rahmadhisa Abbas'],
+        ['3149894095', 'Fikriyah Kaysa Mustaniroh Dunggio'],
+        ['3136316406', 'Naura khansa nurqisya mohune'],
+        ['3147410542', 'Nurul Aulia Ramadhani'],
+        ['0148821009', 'Safana Ramadhani Yusuf'],
+        ['3140172579', 'Sitti Az Zahra Van Solang']
+      ],
+      'VII Umar bin Khatab': [
+        ['3147403046', 'Abidzar Alghifary Machmud'],
+        ['3142673181', 'Arslansyah Balango'],
+        ['3142653686', 'Ghazi Islami Kaffah Dk Ali'],
+        ['3133209792', 'Khairullah Dzaki Mirza Kasim'],
+        ['3149564590', 'Moh. Faiz Al Arkhan Pakaya'],
+        ['3143907667', 'Moh. Vickry Rafa Liputo'],
+        ['3134453479', 'Mohamad Rizky Rahman'],
+        ['3145431993', 'Muhammad Afdhal Dzikri Taliki'],
+        ['0141573716', 'Muhammad Fadzli Nianra Ramli'],
+        ['0143074229', 'Muhammad Falatehan Famli'],
+        ['3133226787', 'Muhammad Shidqie Al Fatih'],
+        ['3142216056', 'Nabil Aryan Izz Zikri Maruwae'],
+        ['3136648251', 'Zulfahmi Akbar K. Daud'],
+        ['3141402478', 'Aisha Fauzan Bajammal'],
+        ['3142347857', 'Aqia wirastika wibowo'],
+        ['0146471613', 'Aqsyanara Hawarill Trias Ali'],
+        ['3134126851', 'Azaliya Athifa Achmad'],
+        ['0146242950', 'Evelyn Khalisa Munaya'],
+        ['3135371468', 'Kanziela Askanasakhi Matoha'],
+        ['3134788419', 'Muthia Fairuz Azzahra'],
+        ['0136541278', 'Rezky Indah Pratiwi'],
+        ['3145759980', 'Rykha Balya Widhydanastri'],
+        ['0144915586', 'Shazfa Qinaya Khairina']
+      ],
+      'VII Utsman bin Affan': [
+        ['3135427077', 'Abidzar Abdulgani Amili'],
+        ['3152812240', 'Afghan Alghifary Mohamad'],
+        ['3144540212', 'Althaful Kalam Abd Gani'],
+        ['0149790583', 'Bilal Qayyim Sandi'],
+        ['0145542713', 'Dzulfikar Earling Darma Putera'],
+        ['3143468558', 'Hafiz Mursalat'],
+        ['3140165515', 'Mohamad Aldiansyah Putra Daud'],
+        ['3146417612', 'Muhammad Daffa Athallah Jassin'],
+        ['3151765203', 'Muhammad Zulfadhli Rasya Rahfan'],
+        ['3145433501', 'Pangeran Absyar Ramadhan Hasan'],
+        ['3143721806', 'Raid Fayadh Idlan Fahrul'],
+        ['0141405173', 'Rasya Muhammad Athaya'],
+        ['0148563078', 'Ubaid Podungge'],
+        ['3139707261', 'Aira Azmi Domili'],
+        ['3148742014', 'Alisha Khaira Salma Pakaya'],
+        ['3148031565', 'Asma syahidah latief'],
+        ['3143972882', 'Hania syakira ramadhani masbul'],
+        ['3142923091', 'Khaira Mahya Moerad'],
+        ['0136657589', 'Nabila Khairunnisa Narezta Sidiki'],
+        ['0148127331', 'Naira Ningkiula'],
+        ['3145742777', 'Nasywa Sabrina Azzahra S. Panto'],
+        ['3132917521', 'Raihana Nazhifa Kai'],
+        ['3147986831', 'Siti Nur Fadhilah Yadi']
+      ],
+      'VII Ali bin Abi Thalib': [
+        ['3145762905', 'Ahmad Ibadurrahman R. Habu'],
+        ['0136909766', 'Aidan Hisyam Soleman'],
+        ['3130040322', 'Aimar Rasyadika Padido'],
+        ['3134962594', 'Faiq Arfino Ubaidurrahman'],
+        ['3135924037', 'Maher Mansur Alamri'],
+        ['3146540607', 'Mohammad Rafif Dzul Hilmi Saleh'],
+        ['3136468062', 'Muhammad Akmal DM'],
+        ['3149269094', 'Muhammad Kenzo Al Azka Lihawa'],
+        ['3139565290', 'Muhammad Syaban Al Ziqri'],
+        ['3146281927', 'Muhazzab Hanif Pomalingo'],
+        ['0135369488', 'Raihan Khairul Anam'],
+        ['0142199534', 'Ramadhan Raziq Dermawan'],
+        ['3131191903', 'Raqila Dzasani Gobel'],
+        ['3147838494', 'Asyifa Aprillia Putri Budiono'],
+        ['0148759059', 'Atiqah Febrianty Idrus'],
+        ['3144422818', 'Faradillah R Ponengoh'],
+        ['3137885574', 'Khayla Tunggal Dewi'],
+        ['0146496259', 'Lintang Adzani Putri Tadjudin'],
+        ['0146210853', 'Marsya Azzahra Marali'],
+        ['3135268948', 'Medyna iftitah Pahrun'],
+        ['3148197762', 'Naura Syifa Kanaya Istanto'],
+        ['0148054234', 'Nisrina Keiko Maheswari'],
+        ['0146741754', 'Vania Calie Azzahra']
+      ],
+      'VIII Zubair bin Awwam': [
+        ['3137735019', 'Achmad Wicaksono Wibowo'],
+        ['0129598755', 'Dhiaz Septiansyah Hikmatyar'],
+        ['3133981639', 'Ariq Athallah Machmud'],
+        ['3131451990', 'Asyrof Al Fajri Yunus'],
+        ['0126991099', 'Daffa Annaufal Maku'],
+        ['0125155384', 'Fakhrurozi Zaky Zidane Achmad'],
+        ['3134953899', 'Keenzo Fadhailur Rabby'],
+        ['3131790424', 'Mohamad Anfareza Mustafa'],
+        ['3135335149', 'Muhammad Nur Iqbal Sadue'],
+        ['3126940879', 'Radhika Aditya Yusuf'],
+        ['0124688802', 'Rakanzah Putra Ahmad'],
+        ['3131429879', 'Razka Faeyza Pratama'],
+        ['0122746512', 'Teguh Satriadjie Yahya'],
+        ['0129435885', 'Alya Az Zahra'],
+        ['3121776325', 'Amirah Nur Zahirah Jusuf'],
+        ['3131997089', 'Andi Nurhidayah'],
+        ['0122491550', 'Dynar Raisyabella Ibrahim'],
+        ['3137400327', 'En Nisa Megumi Syahputri'],
+        ['3135704842', 'Kenisha Shakila Paudi'],
+        ['3132012580', 'Khayla Almira Maritza Liwongan'],
+        ['3137500745', 'La Ode Muhammad Aqil'],
+        ['0134179671', 'Naifah Atiqah Amu'],
+        ['3131308447', 'Najmah Almunirah Bahmid'],
+        ['3134309877', 'Nazurah Mutiah Musada'],
+        ['3120307476', 'Siti Dzakia R. Jailani'],
+        ['3137892482', 'Zahwa Shafiyyah Rachmat']
+      ],
+      'VIII Abdurrahman': [
+        ['3125315471', 'Abizhar Al Fattah Umar'],
+        ['3157483233', 'Achmad Nizam Faturrahman Harun'],
+        ['3139089990', 'Bariq Khalaf Mahdi Abukala'],
+        ['3139469780', 'Fazil Dhiaulhaq Kadir'],
+        ['3121619807', "Genio Mu'ti At-Tasyir El-Farid"],
+        ['3136724685', 'Muhammad Alfatih Daud'],
+        ['0131776624', 'M. Rifqi Pohantalo'],
+        ['3131186484', 'Mochammad Amhar Zein Dunggio'],
+        ['3126649451', 'Moh. Putra Pratama Ntoi'],
+        ['3127292507', 'Mohammad Fardhan Athari Nurdin'],
+        ['3123290139', 'Mohammad Sultan Azriel Usira'],
+        ['3133288798', 'Muhammad Zaky Risqullah'],
+        ['0134303497', 'Muhammad Zulfakhri'],
+        ['3120424114', 'Rafardhan Zavair Anshori'],
+        ['3136695790', 'Asthenia Arifah Daeng Matona'],
+        ['3120319981', 'Aulia Izzatunnisa Ismail'],
+        ['3124374672', 'Azkya Hanin Oponu'],
+        ['3121583904', 'Callysta Deana Queennara Monoarfa'],
+        ['3122248092', 'Dwi Almira Putriansyah Djula'],
+        ['3137299242', 'Fakhirah Nur Akyas Iyabu'],
+        ['3122788976', 'Humairah Aminah Bachmid'],
+        ['3123002970', 'Najwa Syaqila Herawan'],
+        ['3121944543', 'Nazila Oktaviani Putri'],
+        ['3134202403', 'Raida Fakhira A. Lihawa'],
+        ['0136607015', 'Raisha Nazilah Salamon'],
+        ['0133532178', 'Wafiq Rizqa Binti Mahadjani']
+      ],
+      'VIII Thalhah': [
+        ['3153807509', 'Adiel Novarel Rezky Pasue'],
+        ['3126739993', 'Ahmad Dezan Lapananda'],
+        ['3121594648', 'Ananda Alvaro Mangantjo'],
+        ['3136382607', 'Andi Aditya Maulana Ilham'],
+        ['0131644651', 'Batin Puan Muhammad Al Fatih'],
+        ['3121579851', 'Haikhal Alfaruq Djafar'],
+        ['3134747926', "Hasan Ats'sani Alhasni"],
+        ['3136250400', 'Mohamad Nabil Ramzi Badjarad'],
+        ['3138944960', 'Mohammad Fadhil Afiq Loleh'],
+        ['3135001125', 'Muh. Rosul Putra Bobihoe'],
+        ['0125783185', 'Muhammad Alkhalifi Zaidan Maku'],
+        ['0121614094', 'Muhammad Furqan Uno'],
+        ['3134974496', 'Rizki Alfon Abdurrahim'],
+        ['3125745114', 'Adlinsyah Khumaira Ishak'],
+        ['3124884391', 'Agnia Shanum Ramadhina'],
+        ['3135684189', 'Arsyila Kalyana Nasrullah'],
+        ['3124296513', 'Aulia Afiah Rahmah Buluati'],
+        ['0135554905', 'Divya Katarina Soedjono'],
+        ['3131949814', 'Fatni Adzkiyah Musa'],
+        ['3136878488', 'Jinan Malika Firdaus'],
+        ['3139126023', 'Khalisa Safiyyah Paudi'],
+        ['0133775841', 'Kinara Nur Azizah Amin'],
+        ['3130902227', 'Nazlia Putri Khairunnisa Lasindo'],
+        ['3131908518', 'Raisa Khanza Fina Dude'],
+        ['3130600088', 'Zafikha Chikita Arini Djula']
+      ],
+      "VIII Sa'ad": [
+        ['3133291270', 'Amar Zuqilah Kolopita'],
+        ['0138382336', 'Andi Ahmad Aufar Pandawa Canra'],
+        ['3121495111', 'Ariq Ulwan Kum'],
+        ['3126652767', 'Aufar Hafizhan Panigoro'],
+        ['0133062058', 'Mohamad Sulthan Erabbani Said'],
+        ['3136928385', 'Mohammad Wildan Lakari'],
+        ['3135297510', 'Muh. Fadhil Hibatullah Halid'],
+        ['3137934771', 'Muhammad Affan Ridwantoro'],
+        ['3126906765', 'Muhammad Chairul Nizam Maliki'],
+        ['3155815611', 'Muhammad Raditya Abbas'],
+        ['0124208782', 'Pratama Riandy Putra'],
+        ['3131401660', 'Raffael Alvaro Gafriel Niode'],
+        ['3131567771', 'Ranggiansyah Sutomo'],
+        ['3124376349', 'Reyhan Alfarizqi Abdul'],
+        ['0136903701', 'Zulfikri Ahsan Palyama'],
+        ['3128563129', 'Amiira Kayisa Elma Mazea'],
+        ['3121774769', 'Andi Rizky Amaliyah'],
+        ['0136496725', 'Anindya Aquina Anaia Radina'],
+        ['0131754934', 'Fathinah Luthfiyah Muhammad'],
+        ['3139406026', 'Khaulah Nurjannah Utiarahman'],
+        ['3132681297', 'Naylana Qanita Rabiulani Ali'],
+        ['3133071659', 'Shireen Bachmid'],
+        ['3131308165', 'Zahra Shidqia Romansyah'],
+        ['3133854266', 'Zara Nadia Akhyar Nugraha']
+      ],
+      "IX Sa'id bin Zaid": [
+        ['3120134865', 'Ahmad Najib Haziiq Husain'],
+        ['3126140465', 'Anandhito Riffat Ibrahim'],
+        ['3121549801', 'Dimas Ibrahim Sugiarto'],
+        ['3113172428', 'Fadhil Aqmal M. Dakolo'],
+        ['3124734724', 'Malik Basit H Ipango'],
+        ['3121310302', 'Muh. Abd. Wahid Datau'],
+        ['0118118139', 'Muhammad Alif Machmoed'],
+        ['3120580397', 'Muhammad Faqih Al Ghazi'],
+        ['0124214702', 'Muktadir Khiar Hasan'],
+        ['3115813944', 'Narayan Muslih Saleh'],
+        ['3129343243', 'Radhika Abrisam Gobel'],
+        ['0127436995', 'Rafif Hidayat Djunaid'],
+        ['3123622226', 'Royyan Al-Kholifi Abas'],
+        ['0126029020', 'Syalfi Syahri Rachmat Gobel'],
+        ['0124261452', 'Afifah Nisa Dzakiyah'],
+        ['3121245580', 'Alifya Kiandra Anacita Uno'],
+        ['3121879910', 'Amira Latifah Usman'],
+        ['3120916999', 'Azkayra Zivara Riyadina'],
+        ['3116577121', 'Dinda Minerva Sulanjari'],
+        ['0122397685', 'Fakhirah Kaisah Saleh'],
+        ['3129824216', 'Husnia Hasanah'],
+        ['3128031912', 'Mumtazah Annisa Masaliha'],
+        ['3115314823', 'Nailiyah Mumtazah Ramadhani Gobel'],
+        ['3164318216', 'Zalikha Aurelia Hibatullah Akibun']
+      ],
+      'IX Abu Ubaidah bin Jarrah': [
+        ['3125414775', 'Ahmad Zidan Alfiansyah'],
+        ['0119580068', 'Asyam Raihaan Alfiansyah'],
+        ['3123850740', 'Bilal Zainul Mustofa Lahay'],
+        ['0125640948', 'Dzaky Abdurrahman Alhadar'],
+        ['3127960003', 'Fadhil Abdul Rasyid'],
+        ['3118049992', 'Ibrahim Cahaya Putra Raspa Polingala'],
+        ['3126529376', 'Mohamad Luthfi Usman'],
+        ['3112509631', 'Mohammad Irfan Bahmid'],
+        ['3126352764', 'Muh. Zaim Daffa Fahrul'],
+        ['3119516889', 'Muhamad Syafiq Imran'],
+        ['3126265530', 'Muhammad Zulfakar Ali'],
+        ['0127203779', 'Syafar Fajriel Liputo'],
+        ['3121834291', 'Atqiya Zinnia Djafar'],
+        ['0113908010', 'Bulan Saputri Gani'],
+        ['3112561578', 'Dafinah Putri Ilhamina Mozin'],
+        ['3126115483', 'Delisha Arsyla Harisoma'],
+        ['3128784354', 'Dinda Azmi Raihanah Arifin'],
+        ['3124788834', 'Muthia Askanah Lamanasa'],
+        ['3126004291', 'Naifah Ainiyah Fanky'],
+        ['0127130816', 'Raniah Humairah'],
+        ['0119188871', 'Shafa Afra Afifah'],
+        ['3120175193', 'Zaskia Khairunnisa Moloke']
+      ],
+      'IX Bilal bin Rabbah': [
+        ['3123785683', 'Abdurrahman Sudais Mamonto'],
+        ['0128592189', 'Amwal Shodiq Albarr Usman'],
+        ['0115181625', 'Arfa Saputra Belike'],
+        ['3124308987', 'Azka Rizky Aditiya'],
+        ['3117329153', 'Mohamad Arafah Djafar'],
+        ['3120745251', 'Mohammad Alamsyah Hippy'],
+        ['3122854980', 'Muh. Ilham Anugerah Alwi'],
+        ['3128248873', 'Muhammad Akhtar Palia'],
+        ['3121925761', 'Muhammad Azka Hafy Ibrahim'],
+        ['0129145399', 'Rafa Ramadhan Talani'],
+        ['3129139529', 'Zidan Arkanul Hasan'],
+        ['0125954322', 'Alsa Khalila Mbuinga'],
+        ['3115737852', 'Aqilah Mutmainnah Halada'],
+        ['3116293240', 'Hanifah Nur Aini'],
+        ['3128913743', 'Naifah Syakirah'],
+        ['3115846301', 'Nasywa Insal Al Hamid'],
+        ['0125206958', 'Natasya Theodor Usman'],
+        ['3127508434', 'Nurul Jannah Haras'],
+        ['3121058169', 'Safira Salsabillah Az-Zahra A.M. Saleh'],
+        ['3127087854', 'Shakaila Azkadina Antu'],
+        ['3120239601', 'Siti Kayla Abukasi'],
+        ['3123279419', 'Siti Nasyavira Fedora Liputo'],
+        ['0105273475', 'Sitty Faurelia Pakaya']
+      ],
+      'IX Khalid bin Walid': [
+        ['3127562610', 'Abdul Razak Baladraf'],
+        ['3117304905', 'Aqil Izzul Haq Ngadi'],
+        ['3126657108', 'Avrilfarhat Akhram Saleh'],
+        ['3111327486', 'Barzan Abdillah Otoluwa'],
+        ['0124280786', 'Kautsar Podungge'],
+        ['3125955325', 'Moh. Vilan Alfakhri Simbayan'],
+        ['3126906951', 'Mohamad Fazril Syamsu'],
+        ['3123529679', 'Muh. Alamsya Putra S. Mooduto'],
+        ['3117460013', 'Muhammad Faiq Mokodompis'],
+        ['3112549093', 'Muhammad Fathi Atqa Tuna'],
+        ['3116968423', 'Muhammad Nuh Piqri Juma'],
+        ['3116830496', 'Rafa Saputra Belike'],
+        ['3122833232', 'Aisyach Aulia Aprilliani Irwan'],
+        ['3125895475', "Aisyah Qurrata'Ain Akilie"],
+        ['3128641850', 'Aliza Firzanah'],
+        ['3123700824', 'Diandra Aurelya Putri Kirani'],
+        ['3111318043', 'Hana Qonita Zahra Jusuf'],
+        ['3125301219', 'Kayla Humaira Ibrahim'],
+        ['0111732637', 'Khoira Inayatullah Ali'],
+        ['3120159637', 'Nayla D Mohamad'],
+        ['3129892958', 'Nurul Bayyinah Yusuf Kune'],
+        ['3125234230', 'Rahma Aliyyah Nuraini'],
+        ['3115376085', "Safa' Khairunnisa Adam"],
+        ['3127396874', 'Shofiyah Mulan Harun']
+      ]
+    };
+
+    function getJenjangFromRombel(rombel) {
+      if (rombel.startsWith('IX ')) return 'IX';
+      if (rombel.startsWith('VIII ')) return 'VIII';
+      return 'VII';
+    }
+
+    function buildDefaultStudents() {
+      const list = [];
+      let counter = 1;
+      for (const rombel of ALL_ROMBELS) {
+        const jenjang = getJenjangFromRombel(rombel);
+        const entries = RAW_STUDENTS_BY_ROMBEL[rombel] || [];
+        for (const [nisn, name] of entries) {
+          list.push({
+            id: 'S' + String(counter++).padStart(3, '0'),
+            name,
+            nisn,
+            jenjang,
+            rombel
+          });
+        }
+      }
+      return list;
+    }
+
+    /* =========================================================================
+       4. PENGATURAN BAWAAN & MANAJEMEN STATE LOKAL (LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_KEY = 'erapor_quran_al_ishlah_v7';
+
+    const DEFAULT_SETTINGS = {
+      semester: 'Ganjil',
+      tahunPelajaran: '2025-2026',
+      tanggalRapor: 'Gorontalo, 19 Desember 2025',
+      metodeBelajar: 'ILMAN WA RUUHAN',
+      kepalaMadrasah: 'Marten Mahadjani, S.Pd',
+      koordinatorQuran: 'Novriyanti Akuba, SE',
+      guruMapel: 'Novriyanti Akuba, SE',
+      raporFontSize: 12,
+      fontFamily: "Calibri, 'Segoe UI', Arial, sans-serif",
+      tableDensity: 'standard',
+      colorYayasan: '#0b8a3e',
+      colorMadrasah: '#000000',
+      colorBody: '#000000',
+      ledgerFontSize: 12.5,
+      logoLeft: '',
+      logoRight: ''
+    };
+
+    let appState = {
+      settings: { ...DEFAULT_SETTINGS },
+      curriculum: JSON.parse(JSON.stringify(DEFAULT_CURRICULUM)),
+      students: buildDefaultStudents(),
+      grades: {},
+      halaqahs: []
+    };
+
+    let selectedStudentId = null;
+    let tempHalaqahSelectedIds = new Set();
+
+    function normalizeStudentName(name) {
+      return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function sanitizeFileSlug(str) {
+      return String(str || 'data').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'data';
+    }
+
+    function loadState() {
+      try {
+        const currentRaw = localStorage.getItem(STORAGE_KEY);
+        if (currentRaw) {
+          const parsed = JSON.parse(currentRaw);
+          appState.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+          appState.curriculum = {
+            VII: { ...DEFAULT_CURRICULUM.VII, ...(parsed.curriculum?.VII || {}) },
+            VIII: { ...DEFAULT_CURRICULUM.VIII, ...(parsed.curriculum?.VIII || {}) },
+            IX: { ...DEFAULT_CURRICULUM.IX, ...(parsed.curriculum?.IX || {}) }
+          };
+          if (Array.isArray(parsed.students) && parsed.students.length > 0) {
+            appState.students = parsed.students;
+          }
+          if (parsed.grades && typeof parsed.grades === 'object') {
+            appState.grades = parsed.grades;
+          }
+          if (Array.isArray(parsed.halaqahs)) {
+            appState.halaqahs = parsed.halaqahs;
+          }
+          return;
+        }
+
+        const legacyRaw = localStorage.getItem('erapor_quran_al_ishlah_v6')
+          || localStorage.getItem('erapor_quran_al_ishlah_v5')
+          || localStorage.getItem('erapor_quran_al_ishlah_v4')
+          || localStorage.getItem('erapor_quran_al_ishlah_v3');
+
+        if (legacyRaw) {
+          const parsed = JSON.parse(legacyRaw);
+          appState.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+          appState.curriculum = {
+            VII: { ...DEFAULT_CURRICULUM.VII, ...(parsed.curriculum?.VII || {}) },
+            VIII: { ...DEFAULT_CURRICULUM.VIII, ...(parsed.curriculum?.VIII || {}) },
+            IX: { ...DEFAULT_CURRICULUM.IX, ...(parsed.curriculum?.IX || {}) }
+          };
+
+          const freshStudents = buildDefaultStudents();
+          appState.students = freshStudents;
+
+          const newByName = new Map(freshStudents.map(s => [normalizeStudentName(s.name), s.id]));
+          const oldIdToNewId = new Map();
+          if (Array.isArray(parsed.students)) {
+            parsed.students.forEach(oldStu => {
+              const matchedId = newByName.get(normalizeStudentName(oldStu.name));
+              if (matchedId) oldIdToNewId.set(oldStu.id, matchedId);
+            });
+          }
+
+          if (parsed.grades && typeof parsed.grades === 'object') {
+            const migratedGrades = {};
+            Object.entries(parsed.grades).forEach(([oldId, gradeVal]) => {
+              const targetId = oldIdToNewId.get(oldId);
+              if (targetId) migratedGrades[targetId] = gradeVal;
+            });
+            appState.grades = migratedGrades;
+          }
+
+          if (Array.isArray(parsed.halaqahs)) {
+            appState.halaqahs = parsed.halaqahs.map(h => ({
+              ...h,
+              studentIds: (h.studentIds || []).map(oldId => oldIdToNewId.get(oldId)).filter(Boolean)
+            }));
+          }
+
+          saveState();
+        }
+      } catch (err) {
+        console.error('Gagal memuat data lokal:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Penyimpanan penuh. Coba gunakan ukuran file logo PNG yang lebih kecil.', true);
+      }
+    }
+
+    /* =========================================================================
+       5. UTILITAS UI (ESCAPE HTML, TOAST, MODAL KONFIRMASI)
+       ========================================================================= */
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.style.background = isError ? '#b91c1c' : '#0f172a';
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.onclick = () => {
+        closeModal('modal-confirm');
+        onConfirm();
+      };
+      openModal('modal-confirm');
+    }
+
+    /* =========================================================================
+       6. NAVIGASI TAB & SUB-TAB
+       ========================================================================= */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+
+      if (tabId === 'tab-input') {
+        updateKPI();
+        renderInputStudentList();
+      } else if (tabId === 'tab-preview') {
+        syncQuickStyleControls();
+        onPreviewScopeChange();
+      } else if (tabId === 'tab-ledger') {
+        renderLedgerTable();
+      } else if (tabId === 'tab-settings') {
+        renderHalaqahTable();
+        renderStudentsTable();
+        renderSettingsForm();
+        renderLogoCards();
+      }
+    }
+
+    function switchSubTab(subId) {
+      document.querySelectorAll('.sub-pane').forEach(p => p.classList.toggle('active', p.id === subId));
+      document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === subId));
+      if (subId === 'sub-logo') renderLogoCards();
+      if (subId === 'sub-students') renderStudentsTable();
+      if (subId === 'sub-halaqah') renderHalaqahTable();
+      if (subId === 'sub-curriculum') renderSettingsForm();
+    }
+
+    /* =========================================================================
+       7. DROPDOWN DINAMIS (HALAQAH & ROMBEL)
+       ========================================================================= */
+    function populateRombelSelect(selectId, jenjang, includeAll = true) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const prev = sel.value;
+      const rombels = jenjang === 'ALL' ? ALL_ROMBELS : (ROMBELS_BY_JENJANG[jenjang] || ALL_ROMBELS);
+      let html = includeAll ? '<option value="ALL">Semua Rombel</option>' : '';
+      html += rombels.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+      sel.innerHTML = html;
+      if ([...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function populateHalaqahSelects() {
+      const selects = [
+        { id: 'input-filter-halaqah', empty: '-- Semua Siswa (Berdasarkan Rombel) --' },
+        { id: 'preview-halaqah', empty: '-- Gunakan Filter Rombel --' },
+        { id: 'ledger-halaqah', empty: '-- Berdasarkan Rombel --' }
+      ];
+      selects.forEach(item => {
+        const sel = document.getElementById(item.id);
+        if (!sel) return;
+        const prev = sel.value;
+        let html = `<option value="">${item.empty}</option>`;
+        html += appState.halaqahs.map(h =>
+          `<option value="${esc(h.id)}">${esc(h.name)} — ${esc(h.teacher)} (${h.studentIds.length} siswa)</option>`
+        ).join('');
+        sel.innerHTML = html;
+        if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      });
+    }
+
+    function getStudentHalaqah(studentId) {
+      return appState.halaqahs.find(h => Array.isArray(h.studentIds) && h.studentIds.includes(studentId)) || null;
+    }
+
+    /* =========================================================================
+       8. KPI & TAB 1: INPUT NILAI + AUTO-DESKRIPSI
+       ========================================================================= */
+    function isStudentGraded(studentId) {
+      const g = appState.grades[studentId];
+      return Boolean(g && (g.fasihNilai !== '' && g.fasihNilai !== undefined) && (g.hafalanNilai !== '' && g.hafalanNilai !== undefined));
+    }
+
+    function updateKPI() {
+      const total = appState.students.length;
+      const graded = appState.students.filter(s => isStudentGraded(s.id)).length;
+      const pct = total ? Math.round((graded / total) * 100) : 0;
+      document.getElementById('kpi-total-students').textContent = total;
+      const dbBadge = document.getElementById('db-total-badge');
+      if (dbBadge) dbBadge.textContent = total;
+      document.getElementById('kpi-graded').textContent = graded;
+      document.getElementById('kpi-graded-pct').textContent = `${pct}% selesai dinilai`;
+      document.getElementById('kpi-halaqah').textContent = appState.halaqahs.length;
+      document.getElementById('kpi-semester').textContent = `${appState.settings.semester} ${appState.settings.tahunPelajaran}`;
+    }
+
+    function onInputJenjangChange() {
+      const jenjang = document.getElementById('input-filter-jenjang').value;
+      populateRombelSelect('input-filter-rombel', jenjang, true);
+      onInputFilterChange();
+    }
+
+    function onInputFilterChange() {
+      const halId = document.getElementById('input-filter-halaqah').value;
+      document.getElementById('input-filter-jenjang').disabled = Boolean(halId);
+      document.getElementById('input-filter-rombel').disabled = Boolean(halId);
+      renderInputStudentList();
+    }
+
+    function getFilteredInputStudents() {
+      const halId = document.getElementById('input-filter-halaqah').value;
+      const jenjang = document.getElementById('input-filter-jenjang').value;
+      const rombel = document.getElementById('input-filter-rombel').value;
+      const q = (document.getElementById('input-search').value || '').trim().toLowerCase();
+
+      let list = appState.students;
+      if (halId) {
+        const hal = appState.halaqahs.find(h => h.id === halId);
+        const ids = new Set(hal ? hal.studentIds : []);
+        list = list.filter(s => ids.has(s.id));
+        document.getElementById('input-active-scope').textContent = hal ? hal.name : 'Halaqah';
+      } else {
+        if (jenjang !== 'ALL') list = list.filter(s => s.jenjang === jenjang);
+        if (rombel && rombel !== 'ALL') list = list.filter(s => s.rombel === rombel);
+        document.getElementById('input-active-scope').textContent = rombel !== 'ALL' ? rombel : (jenjang === 'ALL' ? 'Semua' : `Kelas ${jenjang}`);
+      }
+
+      if (q) {
+        list = list.filter(s => s.name.toLowerCase().includes(q) || (s.nisn || '').toLowerCase().includes(q));
+      }
+      return list;
+    }
+
+    function renderInputStudentList() {
+      const list = getFilteredInputStudents();
+      document.getElementById('input-list-count').textContent = list.length;
+      const box = document.getElementById('input-student-list');
+
+      if (!list.length) {
+        box.innerHTML = '<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">Tidak ada siswa yang sesuai filter.</div>';
+        return;
+      }
+
+      if (!selectedStudentId || !list.some(s => s.id === selectedStudentId)) {
+        selectedStudentId = list[0].id;
+        loadStudentIntoEditor(selectedStudentId);
+      }
+
+      box.innerHTML = list.map((s, idx) => {
+        const done = isStudentGraded(s.id);
+        const active = s.id === selectedStudentId ? 'active' : '';
+        return `
+          <div class="student-item ${active}" onclick="selectStudentForGrade('${esc(s.id)}')">
+            <div style="min-width:0;">
+              <div class="student-item-name">${idx + 1}. ${esc(s.name)}</div>
+              <div class="student-item-meta">${esc(s.rombel)}${s.nisn ? ' • NISN ' + esc(s.nisn) : ''}</div>
+            </div>
+            <span class="badge ${done ? 'badge-ok' : 'badge-gray'}">${done ? 'Terisi' : 'Belum'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectStudentForGrade(studentId) {
+      selectedStudentId = studentId;
+      loadStudentIntoEditor(studentId);
+      renderInputStudentList();
+      if (window.innerWidth <= 960) {
+        const editorCard = document.getElementById('grade-editor-card');
+        if (editorCard) {
+          editorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+
+    function getDefaultGradeForStudent(student) {
+      const cur = appState.curriculum[student.jenjang] || DEFAULT_CURRICULUM.VII;
+      const santun = {};
+      SANTUN_INDICATORS.forEach(ind => {
+        santun[ind.key] = { nilai: 'B', desc: ind.descB };
+      });
+      return {
+        fasihCapaian: cur.fasihDefaultCapaian,
+        fasihNilai: '',
+        fasihDesc: '',
+        hafalanCapaian: cur.hafalanDefaultCapaian,
+        hafalanNilai: '',
+        hafalanDesc: '',
+        santun
+      };
+    }
+
+    function getGradeData(student) {
+      const base = getDefaultGradeForStudent(student);
+      const saved = appState.grades[student.id];
+      if (!saved) return base;
+      const mergedSantun = {};
+      SANTUN_INDICATORS.forEach(ind => {
+        const sv = saved.santun?.[ind.key];
+        const nilai = sv?.nilai || 'B';
+        mergedSantun[ind.key] = {
+          nilai,
+          desc: sv?.desc || getSantunAutoDesc(ind, nilai)
+        };
+      });
+      return {
+        fasihCapaian: saved.fasihCapaian ?? base.fasihCapaian,
+        fasihNilai: saved.fasihNilai ?? '',
+        fasihDesc: saved.fasihDesc ?? '',
+        hafalanCapaian: saved.hafalanCapaian ?? base.hafalanCapaian,
+        hafalanNilai: saved.hafalanNilai ?? '',
+        hafalanDesc: saved.hafalanDesc ?? '',
+        santun: mergedSantun
+      };
+    }
+
+    function getSantunAutoDesc(indicator, grade) {
+      if (grade === 'A') return indicator.descA;
+      if (grade === 'C') return indicator.descC;
+      if (grade === 'D') return indicator.descD;
+      return indicator.descB;
+    }
+
+    function loadStudentIntoEditor(studentId) {
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student) return;
+      const cur = appState.curriculum[student.jenjang] || DEFAULT_CURRICULUM.VII;
+      const g = getGradeData(student);
+      const hal = getStudentHalaqah(student.id);
+
+      document.getElementById('grade-form-body').style.display = 'block';
+      document.getElementById('editor-student-name').textContent = student.name;
+      document.getElementById('editor-student-meta').textContent =
+        `${student.rombel} • Jenjang Kelas ${student.jenjang} • NISN: ${student.nisn || '-'}${hal ? ' • Guru Halaqah: ' + hal.teacher : ''}`;
+
+      document.getElementById('editor-target-fasih').textContent = cur.fasihTarget;
+      document.getElementById('editor-target-hafalan').textContent = cur.hafalanTarget;
+
+      document.getElementById('in-fasih-capaian').value = g.fasihCapaian;
+      document.getElementById('in-fasih-nilai').value = g.fasihNilai;
+      document.getElementById('in-fasih-desc').value = g.fasihDesc;
+
+      document.getElementById('in-hafalan-capaian').value = g.hafalanCapaian;
+      document.getElementById('in-hafalan-nilai').value = g.hafalanNilai;
+      document.getElementById('in-hafalan-desc').value = g.hafalanDesc;
+
+      let lastGroup = '';
+      document.getElementById('editor-santun-list').innerHTML = SANTUN_INDICATORS.map((ind, idx) => {
+        const sVal = g.santun[ind.key];
+        const groupHeader = ind.group !== lastGroup
+          ? `<div style="font-size:12.5px; font-weight:700; color:var(--primary-dark); margin:${idx === 0 ? '0' : '12px'} 0 6px;">${esc(ind.group)}</div>`
+          : '';
+        lastGroup = ind.group;
+        return `
+          ${groupHeader}
+          <div class="santun-row">
+            <div>
+              <div style="font-size:12px; font-weight:600; margin-bottom:5px; color:#1e293b;">${idx + 1}. ${esc(ind.capaian)}</div>
+              <textarea id="in-santun-desc-${ind.key}" class="form-control" style="min-height:58px; font-size:12px;">${esc(sVal.desc)}</textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Predikat</label>
+              <select id="in-santun-val-${ind.key}" class="form-control" onchange="onSantunGradeChange('${ind.key}')">
+                <option value="A" ${sVal.nilai === 'A' ? 'selected' : ''}>A (Sangat Baik)</option>
+                <option value="B" ${sVal.nilai === 'B' ? 'selected' : ''}>B (Baik)</option>
+                <option value="C" ${sVal.nilai === 'C' ? 'selected' : ''}>C (Cukup)</option>
+                <option value="D" ${sVal.nilai === 'D' ? 'selected' : ''}>D (Perlu Bimbingan)</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onSantunGradeChange(key) {
+      const ind = SANTUN_INDICATORS.find(i => i.key === key);
+      const val = document.getElementById(`in-santun-val-${key}`).value;
+      if (ind) {
+        document.getElementById(`in-santun-desc-${key}`).value = getSantunAutoDesc(ind, val);
+      }
+    }
+
+    function setAllSantun(grade) {
+      SANTUN_INDICATORS.forEach(ind => {
+        const sel = document.getElementById(`in-santun-val-${ind.key}`);
+        const txt = document.getElementById(`in-santun-desc-${ind.key}`);
+        if (sel && txt) {
+          sel.value = grade;
+          txt.value = getSantunAutoDesc(ind, grade);
+        }
+      });
+      showToast(`Seluruh 11 indikator Santun diatur ke predikat ${grade}.`);
+    }
+
+    function autoDescAllSantun() {
+      SANTUN_INDICATORS.forEach(ind => onSantunGradeChange(ind.key));
+      showToast('Deskripsi seluruh aspek Santun diperbarui otomatis.');
+    }
+
+    function autoDescFasih() {
+      const student = appState.students.find(s => s.id === selectedStudentId);
+      if (!student) return;
+      const nilai = Number(document.getElementById('in-fasih-nilai').value) || 0;
+      const cap = document.getElementById('in-fasih-capaian').value.trim() || '-';
+      const sem = (appState.settings.semester || 'Ganjil').toLowerCase();
+      let desc = '';
+      if (nilai >= 90) {
+        desc = `Alhamdulillah Ananda di semester ${sem} telah mencapai target kelasnya (${cap}) dengan pelafalan makhorijul huruf yang sangat baik, penguasaan hukum tajwid yang mantap, serta kelancaran tilawah yang sangat baik. Baarokallah ya, In syaa Allah tetap istiqomah bersama Al Qur'an.`;
+      } else if (nilai >= 80) {
+        desc = `Alhamdulillah Ananda di semester ${sem} telah menunjukkan capaian yang baik (${cap}) dengan pelafalan makhorijul huruf yang sesuai serta penguasaan bacaan tajwid yang perlu terus dilatih agar bacaan tilawahnya semakin lancar. Baarokallah ya, In syaa Allah tetap istiqomah bersama Al Qur'an.`;
+      } else {
+        desc = `Alhamdulillah Ananda di semester ${sem} terus berproses mencapai target kelasnya (${cap}) dengan pelafalan makhorijul huruf yang cukup sesuai dan perlu latihan rutin pada kelancaran serta hukum tajwidnya. Baarokallah ya, In syaa Allah tetap istiqomah bersama Al Qur'an.`;
+      }
+      document.getElementById('in-fasih-desc').value = desc;
+    }
+
+    function autoDescHafalan() {
+      const nilai = Number(document.getElementById('in-hafalan-nilai').value) || 0;
+      const cap = document.getElementById('in-hafalan-capaian').value.trim() || '-';
+      let desc = '';
+      if (nilai >= 90) {
+        desc = `Alhamdulillah Ananda telah mencapai hafalan (${cap}) dengan pelafalan makhorijul huruf yang sangat baik, tajwid yang tepat, dan kelancaran hafalan yang mutqin. In syaa Allah istiqomah dalam memuroja'ah dan ziyadah hafalan.`;
+      } else if (nilai >= 80) {
+        desc = `Alhamdulillah Ananda telah mencapai hafalan (${cap}) dengan pelafalan makhorijul huruf yang baik, tajwid yang cukup baik, serta hafalan yang lancar. In syaa Allah istiqomah dalam memuroja'ah dan ziyadah hafalan.`;
+      } else {
+        desc = `Alhamdulillah Ananda telah mencapai hafalan (${cap}) dengan pelafalan makhorijul huruf yang cukup sesuai, tajwid yang cukup baik, namun kelancaran hafalan masih perlu ditingkatkan melalui muroja'ah rutin. In syaa Allah istiqomah dalam memuroja'ah dan ziyadah hafalan.`;
+      }
+      document.getElementById('in-hafalan-desc').value = desc;
+    }
+
+    function generateAllAutoDesc() {
+      autoDescFasih();
+      autoDescHafalan();
+      autoDescAllSantun();
+      showToast('Auto-deskripsi Fasih, Hafalan, dan Santun telah dibuat.');
+    }
+
+    function saveCurrentGrade(silent = false) {
+      if (!selectedStudentId) return;
+      const santun = {};
+      SANTUN_INDICATORS.forEach(ind => {
+        santun[ind.key] = {
+          nilai: document.getElementById(`in-santun-val-${ind.key}`).value,
+          desc: document.getElementById(`in-santun-desc-${ind.key}`).value.trim()
+        };
+      });
+
+      appState.grades[selectedStudentId] = {
+        fasihCapaian: document.getElementById('in-fasih-capaian').value.trim(),
+        fasihNilai: document.getElementById('in-fasih-nilai').value.trim(),
+        fasihDesc: document.getElementById('in-fasih-desc').value.trim(),
+        hafalanCapaian: document.getElementById('in-hafalan-capaian').value.trim(),
+        hafalanNilai: document.getElementById('in-hafalan-nilai').value.trim(),
+        hafalanDesc: document.getElementById('in-hafalan-desc').value.trim(),
+        santun
+      };
+
+      saveState();
+      updateKPI();
+      renderInputStudentList();
+      if (!silent) showToast('Nilai siswa berhasil disimpan.');
+    }
+
+    function selectPrevStudent() {
+      saveCurrentGrade(true);
+      const list = getFilteredInputStudents();
+      const idx = list.findIndex(s => s.id === selectedStudentId);
+      if (idx > 0) {
+        selectStudentForGrade(list[idx - 1].id);
+        showToast('Tersimpan! Berpindah ke siswa sebelumnya.');
+      } else {
+        showToast('Tersimpan! Ini adalah siswa pertama di daftar ini.');
+      }
+    }
+
+    function selectNextStudent() {
+      saveCurrentGrade(true);
+      const list = getFilteredInputStudents();
+      const idx = list.findIndex(s => s.id === selectedStudentId);
+      if (idx >= 0 && idx < list.length - 1) {
+        selectStudentForGrade(list[idx + 1].id);
+        showToast('Tersimpan! Berpindah ke siswa berikutnya.');
+      } else {
+        showToast('Tersimpan! Ini adalah siswa terakhir di daftar ini.');
+      }
+    }
+
+    function openSelectedInPreview() {
+      if (!selectedStudentId) return;
+      saveCurrentGrade(true);
+      const stu = appState.students.find(s => s.id === selectedStudentId);
+      if (!stu) return;
+      switchTab('tab-preview');
+      document.getElementById('preview-halaqah').value = '';
+      document.getElementById('preview-rombel').value = stu.rombel;
+      onPreviewScopeChange(stu.id);
+    }
+
+    /* =========================================================================
+       9. TAB 2: PRATINJAU & CETAK RAPOR F4 (PAGINASI OTOMATIS PRESISI)
+       ========================================================================= */
+    function getDensityStyle(density) {
+      if (density === 'compact') return { pad: '2.5px 5px', lh: '1.22', ttd: '42px' };
+      if (density === 'spacious') return { pad: '6px 7px', lh: '1.44', ttd: '62px' };
+      return { pad: '4px 6px', lh: '1.32', ttd: '52px' };
+    }
+
+    function syncQuickStyleControls() {
+      const s = appState.settings;
+      const fSize = Number(s.raporFontSize) || 12;
+      document.getElementById('quick-font-size-slider').value = fSize;
+      document.getElementById('quick-font-size-label').textContent = `${fSize} pt`;
+
+      const fSel = document.getElementById('quick-font-family');
+      fSel.value = s.fontFamily || DEFAULT_SETTINGS.fontFamily;
+      if (!fSel.value) fSel.selectedIndex = 0;
+
+      const dens = s.tableDensity || 'standard';
+      document.querySelectorAll('.density-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.density === dens);
+      });
+
+      document.getElementById('quick-color-yayasan').value = s.colorYayasan || '#0b8a3e';
+      document.getElementById('quick-color-madrasah').value = s.colorMadrasah || '#000000';
+      document.getElementById('quick-color-body').value = s.colorBody || '#000000';
+    }
+
+    function stepRaporFontSize(delta) {
+      const slider = document.getElementById('quick-font-size-slider');
+      const next = Math.max(7, Math.min(16, Number(slider.value) + delta * 0.5));
+      slider.value = next;
+      onQuickStyleChange();
+    }
+
+    function setTableDensity(density) {
+      appState.settings.tableDensity = density;
+      syncQuickStyleControls();
+      saveState();
+      renderRaporPreview();
+    }
+
+    function onQuickStyleChange() {
+      appState.settings.raporFontSize = Number(document.getElementById('quick-font-size-slider').value) || 12;
+      appState.settings.fontFamily = document.getElementById('quick-font-family').value;
+      appState.settings.colorYayasan = document.getElementById('quick-color-yayasan').value;
+      appState.settings.colorMadrasah = document.getElementById('quick-color-madrasah').value;
+      appState.settings.colorBody = document.getElementById('quick-color-body').value;
+      document.getElementById('quick-font-size-label').textContent = `${appState.settings.raporFontSize} pt`;
+      saveState();
+      renderRaporPreview();
+    }
+
+    function getPreviewStudentsList() {
+      const halId = document.getElementById('preview-halaqah').value;
+      const rombel = document.getElementById('preview-rombel').value;
+      document.getElementById('preview-rombel').disabled = Boolean(halId);
+
+      if (halId) {
+        const hal = appState.halaqahs.find(h => h.id === halId);
+        const ids = new Set(hal ? hal.studentIds : []);
+        return appState.students.filter(s => ids.has(s.id));
+      }
+      return appState.students.filter(s => s.rombel === rombel);
+    }
+
+    function onPreviewScopeChange(forceStudentId = null) {
+      const list = getPreviewStudentsList();
+      const sel = document.getElementById('preview-student');
+      const prev = forceStudentId || sel.value;
+      sel.innerHTML = list.map((s, i) => `<option value="${esc(s.id)}">${i + 1}. ${esc(s.name)} (${esc(s.rombel)})</option>`).join('');
+      if (prev && list.some(s => s.id === prev)) {
+        sel.value = prev;
+      }
+      renderRaporPreview();
+    }
+
+    function getLogoMarkup(side) {
+      const custom = side === 'left' ? appState.settings.logoLeft : appState.settings.logoRight;
+      if (custom) {
+        return `<img src="${custom}" alt="Logo ${side}" />`;
+      }
+      return side === 'left' ? SVG_LOGO_AL_ISHLAH : SVG_LOGO_ILMAN;
+    }
+
+    function getRaporTableHeadHTML() {
+      return `
+        <colgroup>
+          <col style="width:5.5%;" />
+          <col style="width:21%;" />
+          <col style="width:25.5%;" />
+          <col style="width:10.5%;" />
+          <col style="width:37.5%;" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="col-no">NO</th>
+            <th>TARGET PEMBELAJARAN</th>
+            <th>CAPAIAN AKHIR</th>
+            <th class="col-nilai">NILAI</th>
+            <th>DESKRIPSI</th>
+          </tr>
+        </thead>
+      `;
+    }
+
+    function buildRaporHeaderBlockHTML(student) {
+      const set = appState.settings;
+      return `
+        <div class="rapor-kop">
+          <div class="rapor-kop-logo">${getLogoMarkup('left')}</div>
+          <div class="rapor-kop-center">
+            <div class="kop-yayasan" style="color:${esc(set.colorYayasan)};">YAYASAN AL ISHLAH GORONTALO</div>
+            <div class="kop-madrasah" style="color:${esc(set.colorMadrasah)};">MTs TERPADU AL ISHLAH</div>
+            <div class="kop-meta">Akreditasi: A &nbsp;|&nbsp; JSIT: 7.75.02.03.001 - NSM: 121275710008 - NPSN: 60728779</div>
+            <div class="kop-alamat">Jl. Balkin - Kel. Molosipat U - Kec. Sipatana - Kota Gorontalo</div>
+          </div>
+          <div class="rapor-kop-logo rapor-kop-logo-right">${getLogoMarkup('right')}</div>
+        </div>
+
+        <div class="rapor-title">RAPORT PEMBELAJARAN AL QUR'AN METODE "${esc(set.metodeBelajar)}"</div>
+
+        <table class="rapor-identitas">
+          <colgroup>
+            <col style="width:10.5%;" />
+            <col style="width:2%;" />
+            <col style="width:41.5%;" />
+            <col style="width:18.5%;" />
+            <col style="width:2%;" />
+            <col style="width:25.5%;" />
+          </colgroup>
+          <tr>
+            <td>Nama</td>
+            <td>:</td>
+            <td><strong>${esc(student.name)}</strong></td>
+            <td>Semester</td>
+            <td>:</td>
+            <td>${esc(set.semester)}</td>
+          </tr>
+          <tr>
+            <td>NISN</td>
+            <td>:</td>
+            <td>${esc(student.nisn || '-')}</td>
+            <td>Tahun Pelajaran</td>
+            <td>:</td>
+            <td>${esc(set.tahunPelajaran)}</td>
+          </tr>
+          <tr>
+            <td>Kelas</td>
+            <td>:</td>
+            <td>${esc(student.rombel)}</td>
+            <td>Metode Belajar</td>
+            <td>:</td>
+            <td style="white-space:nowrap;">${esc(set.metodeBelajar)}</td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function buildRaporSignatureHTML(student) {
+      const set = appState.settings;
+      const hal = getStudentHalaqah(student.id);
+      const guruName = (hal && hal.teacher && hal.teacher.trim()) ? hal.teacher.trim() : set.guruMapel;
+      return `
+        <table class="rapor-ttd">
+          <tr>
+            <td>
+              <div>Mengetahui,</div>
+              <div>Kepala Madrasah</div>
+              <div class="ttd-space"></div>
+              <div class="ttd-name">${esc(set.kepalaMadrasah)}</div>
+            </td>
+            <td>
+              <div>&nbsp;</div>
+              <div>Koordinator Qur'an</div>
+              <div class="ttd-space"></div>
+              <div class="ttd-name">${esc(set.koordinatorQuran)}</div>
+            </td>
+            <td>
+              <div>${esc(set.tanggalRapor)}</div>
+              <div>Guru Mata Pelajaran</div>
+              <div class="ttd-space"></div>
+              <div class="ttd-name">${esc(guruName)}</div>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function buildStudentRowsData(student) {
+      const cur = appState.curriculum[student.jenjang] || DEFAULT_CURRICULUM.VII;
+      const g = getGradeData(student);
+      const rows = [
+        {
+          id: 'fasih',
+          isSantun: false,
+          noText: '1',
+          groupKey: 'fasih',
+          targetHTML: `<strong>FASIH</strong><br>${esc(cur.fasihTarget)}`,
+          capaian: g.fasihCapaian || cur.fasihDefaultCapaian,
+          nilai: g.fasihNilai !== '' ? g.fasihNilai : '-',
+          desc: g.fasihDesc || '-'
+        },
+        {
+          id: 'hafalan',
+          isSantun: false,
+          noText: '2',
+          groupKey: 'hafalan',
+          targetHTML: `<strong>HAFALAN</strong><br>${esc(cur.hafalanTarget)}`,
+          capaian: g.hafalanCapaian || cur.hafalanDefaultCapaian,
+          nilai: g.hafalanNilai !== '' ? g.hafalanNilai : '-',
+          desc: g.hafalanDesc || '-'
+        }
+      ];
+
+      let seenGroups = new Set();
+      SANTUN_INDICATORS.forEach((ind, idx) => {
+        const sVal = g.santun[ind.key] || { nilai: 'B', desc: ind.descB };
+        const isFirstOfGroup = !seenGroups.has(ind.group);
+        seenGroups.add(ind.group);
+        let targetText = '';
+        if (idx === 0) {
+          targetText = `<strong>SANTUN</strong><br><br>${esc(ind.group)}`;
+        } else if (isFirstOfGroup) {
+          targetText = esc(ind.group);
+        }
+        rows.push({
+          id: ind.key,
+          isSantun: true,
+          noText: idx === 0 ? '3' : '',
+          groupKey: ind.group,
+          targetHTML: targetText,
+          capaian: ind.capaian,
+          nilai: sVal.nilai || 'B',
+          desc: sVal.desc || getSantunAutoDesc(ind, sVal.nilai || 'B')
+        });
+      });
+
+      return rows;
+    }
+
+    function renderRowsForSinglePage(pageRows) {
+      return pageRows.map((row, idx) => {
+        const prev = idx > 0 ? pageRows[idx - 1] : null;
+        const next = idx < pageRows.length - 1 ? pageRows[idx + 1] : null;
+
+        let noClass = 'td-center';
+        if (row.isSantun) {
+          const samePrevNo = Boolean(prev && prev.isSantun);
+          const sameNextNo = Boolean(next && next.isSantun);
+          if (!samePrevNo && sameNextNo) noClass += ' cell-merge-top';
+          else if (samePrevNo && sameNextNo) noClass += ' cell-merge-mid';
+          else if (samePrevNo && !sameNextNo) noClass += ' cell-merge-bot';
+        }
+
+        let targetClass = '';
+        if (row.isSantun) {
+          const samePrevGrp = Boolean(prev && prev.isSantun && prev.groupKey === row.groupKey);
+          const sameNextGrp = Boolean(next && next.isSantun && next.groupKey === row.groupKey);
+          if (!samePrevGrp && sameNextGrp) targetClass = 'cell-merge-top';
+          else if (samePrevGrp && sameNextGrp) targetClass = 'cell-merge-mid';
+          else if (samePrevGrp && !sameNextGrp) targetClass = 'cell-merge-bot';
+        }
+
+        return `
+          <tr>
+            <td class="${noClass}"><strong>${esc(row.noText)}</strong></td>
+            <td class="${targetClass}">${row.targetHTML}</td>
+            <td class="td-capaian">${esc(row.capaian)}</td>
+            <td class="td-nilai">${esc(row.nilai)}</td>
+            <td class="td-desc">${esc(row.desc).replace(/\n/g, '<br>')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getRaporInlineStyleVars() {
+      const set = appState.settings;
+      const dens = getDensityStyle(set.tableDensity || 'standard');
+      const fSize = Number(set.raporFontSize) || 12;
+      return `font-family:${set.fontFamily}; color:${esc(set.colorBody)}; --rapor-body-size:${fSize}pt; --rapor-cell-pad:${dens.pad}; --rapor-line-height:${dens.lh}; --rapor-ttd-space:${dens.ttd};`;
+    }
+
+    function buildPaginatedRaporHTMLForStudent(student) {
+      const sandbox = document.getElementById('measure-sandbox');
+      const styleVars = getRaporInlineStyleVars();
+      const headerHTML = buildRaporHeaderBlockHTML(student);
+      const ttdHTML = buildRaporSignatureHTML(student);
+      const rows = buildStudentRowsData(student);
+
+      sandbox.innerHTML = `
+        <div id="probe-max-h" style="height:292mm;"></div>
+        <div id="probe-box" style="width:179mm; ${styleVars} font-size:var(--rapor-body-size); line-height:var(--rapor-line-height);">
+          <div id="probe-header">${headerHTML}</div>
+          <table class="rapor-table" id="probe-table">
+            ${getRaporTableHeadHTML()}
+            <tbody>
+              ${rows.map((r, i) => `
+                <tr data-row-idx="${i}">
+                  <td class="td-center"><strong>${esc(r.noText)}</strong></td>
+                  <td>${r.targetHTML}</td>
+                  <td class="td-capaian">${esc(r.capaian)}</td>
+                  <td class="td-nilai">${esc(r.nilai)}</td>
+                  <td class="td-desc">${esc(r.desc).replace(/\n/g, '<br>')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div id="probe-ttd">${ttdHTML}</div>
+        </div>
+      `;
+
+      const maxH = document.getElementById('probe-max-h').getBoundingClientRect().height || 1090;
+      const headerH = document.getElementById('probe-header').getBoundingClientRect().height;
+      const theadH = sandbox.querySelector('#probe-table thead').getBoundingClientRect().height;
+      const ttdH = document.getElementById('probe-ttd').getBoundingClientRect().height + 32;
+      const rowEls = [...sandbox.querySelectorAll('#probe-table tbody tr')];
+      const rowHeights = rowEls.map(tr => tr.getBoundingClientRect().height);
+
+      sandbox.innerHTML = '';
+
+      const pages = [];
+      let currentRows = [];
+      let usedH = headerH + theadH + 6;
+
+      rows.forEach((row, i) => {
+        const rh = rowHeights[i] || 38;
+        if (currentRows.length > 0 && (usedH + rh) > maxH) {
+          pages.push({ rows: currentRows, hasHeader: pages.length === 0, hasTtd: false });
+          currentRows = [row];
+          usedH = theadH + 6 + rh;
+        } else {
+          currentRows.push(row);
+          usedH += rh;
+        }
+      });
+
+      if (currentRows.length > 0) {
+        if (usedH + ttdH <= maxH) {
+          pages.push({ rows: currentRows, hasHeader: pages.length === 0, hasTtd: true });
+        } else if (currentRows.length > 1) {
+          const lastRow = currentRows.pop();
+          pages.push({ rows: currentRows, hasHeader: pages.length === 0, hasTtd: false });
+          pages.push({ rows: [lastRow], hasHeader: false, hasTtd: true });
+        } else {
+          pages.push({ rows: currentRows, hasHeader: pages.length === 0, hasTtd: false });
+          pages.push({ rows: [], hasHeader: false, hasTtd: true });
+        }
+      }
+
+      const totalPages = pages.length;
+      return pages.map((pg, idx) => `
+        <div class="rapor-page-wrapper">
+          <div class="page-indicator-pill no-print">Halaman ${idx + 1} dari ${totalPages} — ${esc(student.name)} (Kertas F4 Siap Cetak)</div>
+          <div class="rapor-scale-holder">
+            <div class="rapor-page" style="${styleVars}">
+              ${pg.hasHeader ? headerHTML : ''}
+              ${pg.rows.length ? `
+                <table class="rapor-table">
+                  ${getRaporTableHeadHTML()}
+                  <tbody>
+                    ${renderRowsForSinglePage(pg.rows)}
+                  </tbody>
+                </table>
+              ` : ''}
+              ${pg.hasTtd ? ttdHTML : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function applyMobilePreviewScale() {
+      const stage = document.getElementById('rapor-preview-container');
+      if (!stage) return;
+      const availableW = Math.max(260, stage.clientWidth - 20);
+      stage.querySelectorAll('.rapor-scale-holder').forEach(holder => {
+        const page = holder.querySelector('.rapor-page');
+        if (!page) return;
+        page.style.transform = '';
+        page.style.transformOrigin = 'top center';
+        holder.style.width = '';
+        holder.style.height = '';
+
+        const naturalW = page.offsetWidth;
+        const naturalH = page.offsetHeight;
+        if (naturalW > availableW && naturalW > 0) {
+          const scale = availableW / naturalW;
+          page.style.transform = `scale(${scale})`;
+          holder.style.width = `${Math.floor(naturalW * scale)}px`;
+          holder.style.height = `${Math.ceil(naturalH * scale)}px`;
+        }
+      });
+    }
+
+    function renderRaporPreview() {
+      const container = document.getElementById('rapor-preview-container');
+      const stuId = document.getElementById('preview-student').value;
+      const student = appState.students.find(s => s.id === stuId);
+      if (!student) {
+        container.innerHTML = '<div class="card" style="text-align:center; width:100%;">Tidak ada siswa pada pilihan ini.</div>';
+        return;
+      }
+      container.innerHTML = buildPaginatedRaporHTMLForStudent(student);
+      applyMobilePreviewScale();
+    }
+
+    function setPrintOrientation(mode) {
+      const styleTag = document.getElementById('dynamic-print-page-style');
+      if (mode === 'ledger') {
+        styleTag.textContent = '@page { size: 330mm 215mm; margin: 12mm 14mm; }';
+      } else {
+        styleTag.textContent = '@page { size: 215mm 330mm; margin: 12mm 18mm 19mm 18mm; }';
+      }
+    }
+
+    function printSingleRapor() {
+      renderRaporPreview();
+      setPrintOrientation('rapor');
+      document.body.classList.remove('print-ledger');
+      document.body.classList.add('print-rapor');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('print-rapor');
+      }, 120);
+    }
+
+    function printBatchRapor() {
+      const list = getPreviewStudentsList();
+      if (!list.length) {
+        showToast('Tidak ada siswa untuk dicetak massal.', true);
+        return;
+      }
+      const container = document.getElementById('rapor-preview-container');
+      container.innerHTML = list.map(s => buildPaginatedRaporHTMLForStudent(s)).join('');
+      setPrintOrientation('rapor');
+      document.body.classList.remove('print-ledger');
+      document.body.classList.add('print-rapor');
+
+      const restoreSingle = () => {
+        document.body.classList.remove('print-rapor');
+        renderRaporPreview();
+        window.removeEventListener('afterprint', restoreSingle);
+      };
+      window.addEventListener('afterprint', restoreSingle);
+      setTimeout(() => window.print(), 180);
+    }
+
+    /* =========================================================================
+       10. TAB 3: LEDGER NILAI & EKSPOR EXCEL (.CSV)
+       ========================================================================= */
+    function onLedgerJenjangChange() {
+      const jenjang = document.getElementById('ledger-jenjang').value;
+      populateRombelSelect('ledger-rombel', jenjang, true);
+      renderLedgerTable();
+    }
+
+    function stepLedgerFontSize(delta) {
+      const slider = document.getElementById('ledger-font-slider');
+      const next = Math.max(9, Math.min(17, Number(slider.value) + delta * 0.5));
+      slider.value = next;
+      onLedgerFontChange();
+    }
+
+    function onLedgerFontChange() {
+      const sz = Number(document.getElementById('ledger-font-slider').value) || 12.5;
+      appState.settings.ledgerFontSize = sz;
+      document.documentElement.style.setProperty('--ledger-font-size', sz + 'px');
+      document.getElementById('ledger-font-label').textContent = `${sz} px`;
+      saveState();
+    }
+
+    function getLedgerStudents() {
+      const halId = document.getElementById('ledger-halaqah').value;
+      const jenjang = document.getElementById('ledger-jenjang').value;
+      const rombel = document.getElementById('ledger-rombel').value;
+
+      document.getElementById('ledger-jenjang').disabled = Boolean(halId);
+      document.getElementById('ledger-rombel').disabled = Boolean(halId);
+
+      let list = appState.students;
+      let subtitle = `${appState.settings.semester} ${appState.settings.tahunPelajaran}`;
+
+      if (halId) {
+        const hal = appState.halaqahs.find(h => h.id === halId);
+        const ids = new Set(hal ? hal.studentIds : []);
+        list = list.filter(s => ids.has(s.id));
+        if (hal) subtitle = `${hal.name} (${hal.teacher}) • ${subtitle}`;
+      } else {
+        if (jenjang !== 'ALL') list = list.filter(s => s.jenjang === jenjang);
+        if (rombel && rombel !== 'ALL') {
+          list = list.filter(s => s.rombel === rombel);
+          subtitle = `${rombel} • ${subtitle}`;
+        } else if (jenjang !== 'ALL') {
+          subtitle = `Kelas ${jenjang} • ${subtitle}`;
+        } else {
+          subtitle = `Semua Rombel • ${subtitle}`;
+        }
+      }
+
+      document.getElementById('ledger-print-subtitle').textContent = subtitle;
+      return { list, subtitle };
+    }
+
+    function summarizeSantun(santunObj) {
+      const counts = { A: 0, B: 0, C: 0, D: 0 };
+      SANTUN_INDICATORS.forEach(ind => {
+        const val = santunObj?.[ind.key]?.nilai || 'B';
+        if (counts[val] !== undefined) counts[val]++;
+      });
+      return Object.entries(counts)
+        .filter(([, c]) => c > 0)
+        .map(([k, c]) => `${k}:${c}`)
+        .join(', ');
+    }
+
+    function renderLedgerTable() {
+      const { list } = getLedgerStudents();
+      const tbody = document.getElementById('ledger-tbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:18px; color:var(--text-muted);">Tidak ada data siswa pada filter ini.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((stu, idx) => {
+        const g = getGradeData(stu);
+        const nf = g.fasihNilai !== '' ? Number(g.fasihNilai) : null;
+        const nh = g.hafalanNilai !== '' ? Number(g.hafalanNilai) : null;
+        const avg = (nf !== null && nh !== null) ? ((nf + nh) / 2).toFixed(1) : '-';
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td><strong>${esc(stu.name)}</strong></td>
+            <td style="font-family:monospace;">${esc(stu.nisn || '-')}</td>
+            <td>${esc(stu.rombel)}</td>
+            <td>${esc(g.fasihCapaian || '-')}</td>
+            <td style="text-align:center; font-weight:700;">${nf !== null ? nf : '-'}</td>
+            <td>${esc(g.hafalanCapaian || '-')}</td>
+            <td style="text-align:center; font-weight:700;">${nh !== null ? nh : '-'}</td>
+            <td style="text-align:center; font-weight:700; color:var(--primary-dark);">${avg}</td>
+            <td style="text-align:center; white-space:nowrap;">${esc(summarizeSantun(g.santun))}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function csvEscape(val) {
+      const str = String(val ?? '');
+      if (/[",\n;]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
+      return str;
+    }
+
+    function exportLedgerCSV() {
+      const { list } = getLedgerStudents();
+      if (!list.length) {
+        showToast('Tidak ada data untuk diekspor.', true);
+        return;
+      }
+      const headers = [
+        'No', 'Nama Peserta Didik', 'NISN', 'Jenjang', 'Rombel',
+        'Capaian Fasih', 'Nilai Fasih', 'Capaian Hafalan', 'Nilai Hafalan', 'Rata-Rata',
+        'Ringkasan Santun',
+        ...SANTUN_INDICATORS.map((_, i) => `Santun ${i + 1}`)
+      ];
+
+      const lines = [headers.map(csvEscape).join(',')];
+      list.forEach((stu, idx) => {
+        const g = getGradeData(stu);
+        const nf = g.fasihNilai !== '' ? Number(g.fasihNilai) : '';
+        const nh = g.hafalanNilai !== '' ? Number(g.hafalanNilai) : '';
+        const avg = (nf !== '' && nh !== '') ? ((nf + nh) / 2).toFixed(1) : '';
+        const row = [
+          idx + 1,
+          stu.name,
+          stu.nisn ? `="${stu.nisn}"` : '',
+          stu.jenjang,
+          stu.rombel,
+          g.fasihCapaian || '',
+          nf,
+          g.hafalanCapaian || '',
+          nh,
+          avg,
+          summarizeSantun(g.santun),
+          ...SANTUN_INDICATORS.map(ind => g.santun[ind.key]?.nilai || 'B')
+        ];
+        lines.push(row.map(csvEscape).join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Ledger_Quran_Al_Ishlah_${appState.settings.semester}_${appState.settings.tahunPelajaran}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Ledger Excel (.CSV) berhasil diunduh.');
+    }
+
+    function printLedger() {
+      renderLedgerTable();
+      setPrintOrientation('ledger');
+      document.body.classList.remove('print-rapor');
+      document.body.classList.add('print-ledger');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('print-ledger');
+      }, 120);
+    }
+
+    /* =========================================================================
+       11. TAB 4 — SUB 1: HALAQAH / SISWA BINAAN GURU
+       ========================================================================= */
+    function renderHalaqahTable() {
+      const tbody = document.getElementById('halaqah-tbody');
+      if (!appState.halaqahs.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">Belum ada kelompok halaqah. Klik <strong>+ Buat Halaqah Baru</strong> untuk memilih 10–12 siswa binaan guru.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = appState.halaqahs.map((h, i) => {
+        const gradedCount = (h.studentIds || []).filter(sid => isStudentGraded(sid)).length;
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${esc(h.name)}</strong></td>
+            <td>${esc(h.teacher)}</td>
+            <td><span class="badge badge-info">Kelas ${esc(h.jenjang)}</span></td>
+            <td>
+              <span class="badge badge-ok">${h.studentIds.length} siswa</span>
+              <span class="badge ${gradedCount === h.studentIds.length ? 'badge-ok' : 'badge-warn'}" style="margin-left:4px;">${gradedCount}/${h.studentIds.length} dinilai</span>
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-sm" onclick="exportSingleHalaqahSubmission('${esc(h.id)}')" title="Unduh file khusus halaqah ini untuk dikirim ke Koordinator Qur'an">Kirim ke Koordinator</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="editHalaqah('${esc(h.id)}')">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteHalaqah('${esc(h.id)}')">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openHalaqahModal(editId = null) {
+      tempHalaqahSelectedIds = new Set();
+      document.getElementById('hal-edit-id').value = '';
+      document.getElementById('hal-name').value = '';
+      document.getElementById('hal-teacher').value = '';
+      document.getElementById('hal-jenjang').value = 'VII';
+      document.getElementById('hal-search').value = '';
+      document.getElementById('modal-halaqah-title').textContent = 'Buat Halaqah / Siswa Binaan Guru';
+
+      if (editId) {
+        const h = appState.halaqahs.find(x => x.id === editId);
+        if (h) {
+          document.getElementById('modal-halaqah-title').textContent = 'Edit Halaqah / Siswa Binaan Guru';
+          document.getElementById('hal-edit-id').value = h.id;
+          document.getElementById('hal-name').value = h.name;
+          document.getElementById('hal-teacher').value = h.teacher;
+          document.getElementById('hal-jenjang').value = h.jenjang;
+          tempHalaqahSelectedIds = new Set(h.studentIds || []);
+        }
+      }
+      renderHalaqahStudentPicker();
+      openModal('modal-halaqah');
+    }
+
+    function renderHalaqahStudentPicker() {
+      const jenjang = document.getElementById('hal-jenjang').value;
+      const q = (document.getElementById('hal-search').value || '').trim().toLowerCase();
+
+      const validIdsInJenjang = new Set(appState.students.filter(s => s.jenjang === jenjang).map(s => s.id));
+      for (const id of [...tempHalaqahSelectedIds]) {
+        if (!validIdsInJenjang.has(id)) tempHalaqahSelectedIds.delete(id);
+      }
+
+      document.getElementById('hal-selected-count').textContent = `${tempHalaqahSelectedIds.size} siswa dipilih`;
+
+      const list = appState.students.filter(s => {
+        if (s.jenjang !== jenjang) return false;
+        if (q) {
+          return s.name.toLowerCase().includes(q) || s.rombel.toLowerCase().includes(q) || (s.nisn || '').includes(q);
+        }
+        return true;
+      });
+
+      const picker = document.getElementById('hal-student-picker');
+      picker.innerHTML = list.map(s => {
+        const checked = tempHalaqahSelectedIds.has(s.id);
+        return `
+          <label class="halaqah-check-item ${checked ? 'checked' : ''}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleHalaqahStudent('${esc(s.id)}', this.checked)" />
+            <div style="min-width:0;">
+              <div style="font-weight:600; color:#0f172a;">${esc(s.name)}</div>
+              <div style="font-size:11px; color:#64748b;">${esc(s.rombel)}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleHalaqahStudent(studentId, isChecked) {
+      if (isChecked) tempHalaqahSelectedIds.add(studentId);
+      else tempHalaqahSelectedIds.delete(studentId);
+      renderHalaqahStudentPicker();
+    }
+
+    function saveHalaqah() {
+      const editId = document.getElementById('hal-edit-id').value;
+      const name = document.getElementById('hal-name').value.trim();
+      const teacher = document.getElementById('hal-teacher').value.trim();
+      const jenjang = document.getElementById('hal-jenjang').value;
+
+      if (!name || !teacher) {
+        showToast('Nama kelompok halaqah dan nama guru pengampu wajib diisi.', true);
+        return;
+      }
+      if (tempHalaqahSelectedIds.size === 0) {
+        showToast('Pilih minimal 1 siswa binaan.', true);
+        return;
+      }
+
+      const payload = {
+        id: editId || ('HAL_' + Date.now()),
+        name,
+        teacher,
+        jenjang,
+        studentIds: [...tempHalaqahSelectedIds]
+      };
+
+      if (editId) {
+        const idx = appState.halaqahs.findIndex(x => x.id === editId);
+        if (idx >= 0) appState.halaqahs[idx] = payload;
+      } else {
+        appState.halaqahs.push(payload);
+      }
+
+      saveState();
+      populateHalaqahSelects();
+      renderHalaqahTable();
+      updateKPI();
+      closeModal('modal-halaqah');
+      showToast('Kelompok halaqah guru berhasil disimpan.');
+    }
+
+    function editHalaqah(id) {
+      openHalaqahModal(id);
+    }
+
+    function deleteHalaqah(id) {
+      const h = appState.halaqahs.find(x => x.id === id);
+      openConfirmModal(
+        'Hapus Kelompok Halaqah',
+        `Hapus kelompok "${h ? h.name : ''}"? Data nilai siswa tidak akan terhapus.`,
+        () => {
+          appState.halaqahs = appState.halaqahs.filter(x => x.id !== id);
+          saveState();
+          populateHalaqahSelects();
+          renderHalaqahTable();
+          updateKPI();
+          showToast('Kelompok halaqah dihapus.');
+        }
+      );
+    }
+
+    /* =========================================================================
+       12. TAB 4 — SUB 2: DATABASE SISWA & NISN (CRUD + IMPOR MASSAL)
+       ========================================================================= */
+    function onDbJenjangChange() {
+      const jenjang = document.getElementById('db-filter-jenjang').value;
+      populateRombelSelect('db-filter-rombel', jenjang, true);
+      renderStudentsTable();
+    }
+
+    function renderStudentsTable() {
+      const jenjang = document.getElementById('db-filter-jenjang').value;
+      const rombel = document.getElementById('db-filter-rombel').value;
+      const q = (document.getElementById('db-search').value || '').trim().toLowerCase();
+
+      const list = appState.students.filter(s => {
+        if (jenjang !== 'ALL' && s.jenjang !== jenjang) return false;
+        if (rombel && rombel !== 'ALL' && s.rombel !== rombel) return false;
+        if (q && !s.name.toLowerCase().includes(q) && !(s.nisn || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('students-tbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-muted);">Tidak ada siswa ditemukan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((s, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${esc(s.name)}</strong></td>
+          <td style="font-family:monospace;">${esc(s.nisn || '-')}</td>
+          <td><span class="badge badge-info">Kelas ${esc(s.jenjang)}</span></td>
+          <td>${esc(s.rombel)}</td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="editStudent('${esc(s.id)}')">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteStudent('${esc(s.id)}')">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function syncStudentModalRombels(preferredRombel = null) {
+      const jenjang = document.getElementById('stu-jenjang').value;
+      populateRombelSelect('stu-rombel', jenjang, false);
+      if (preferredRombel) document.getElementById('stu-rombel').value = preferredRombel;
+    }
+
+    function openStudentModal(editId = null) {
+      document.getElementById('stu-edit-id').value = '';
+      document.getElementById('stu-name').value = '';
+      document.getElementById('stu-nisn').value = '';
+      document.getElementById('stu-jenjang').value = 'VII';
+      syncStudentModalRombels();
+      document.getElementById('modal-student-title').textContent = 'Tambah Peserta Didik';
+
+      if (editId) {
+        const s = appState.students.find(x => x.id === editId);
+        if (s) {
+          document.getElementById('modal-student-title').textContent = 'Edit Data Peserta Didik';
+          document.getElementById('stu-edit-id').value = s.id;
+          document.getElementById('stu-name').value = s.name;
+          document.getElementById('stu-nisn').value = s.nisn || '';
+          document.getElementById('stu-jenjang').value = s.jenjang;
+          syncStudentModalRombels(s.rombel);
+        }
+      }
+      openModal('modal-student');
+    }
+
+    function editStudent(id) {
+      openStudentModal(id);
+    }
+
+    function saveStudentModal() {
+      const editId = document.getElementById('stu-edit-id').value;
+      const name = document.getElementById('stu-name').value.trim();
+      const nisn = document.getElementById('stu-nisn').value.trim();
+      const jenjang = document.getElementById('stu-jenjang').value;
+      const rombel = document.getElementById('stu-rombel').value;
+
+      if (!name) {
+        showToast('Nama lengkap peserta didik wajib diisi.', true);
+        return;
+      }
+
+      if (editId) {
+        const s = appState.students.find(x => x.id === editId);
+        if (s) {
+          s.name = name;
+          s.nisn = nisn;
+          s.jenjang = jenjang;
+          s.rombel = rombel;
+        }
+      } else {
+        appState.students.push({
+          id: 'S' + Date.now(),
+          name,
+          nisn,
+          jenjang,
+          rombel
+        });
+      }
+
+      saveState();
+      updateKPI();
+      renderStudentsTable();
+      renderInputStudentList();
+      closeModal('modal-student');
+      showToast('Data peserta didik berhasil disimpan.');
+    }
+
+    function deleteStudent(id) {
+      const s = appState.students.find(x => x.id === id);
+      openConfirmModal(
+        'Hapus Peserta Didik',
+        `Hapus "${s ? s.name : ''}" beserta nilai rapornya dari database?`,
+        () => {
+          appState.students = appState.students.filter(x => x.id !== id);
+          delete appState.grades[id];
+          appState.halaqahs.forEach(h => {
+            h.studentIds = (h.studentIds || []).filter(sid => sid !== id);
+          });
+          if (selectedStudentId === id) selectedStudentId = null;
+          saveState();
+          updateKPI();
+          renderStudentsTable();
+          renderInputStudentList();
+          populateHalaqahSelects();
+          showToast('Data siswa berhasil dihapus.');
+        }
+      );
+    }
+
+    function openBulkImportModal() {
+      document.getElementById('bulk-import-text').value = '';
+      openModal('modal-import');
+    }
+
+    function processBulkImport() {
+      const raw = document.getElementById('bulk-import-text').value.trim();
+      if (!raw) {
+        showToast('Tempelkan minimal 1 baris data siswa.', true);
+        return;
+      }
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let updated = 0;
+      let added = 0;
+
+      lines.forEach(line => {
+        const parts = line.split(/\t|;|,/).map(p => p.trim());
+        if (!parts[0]) return;
+
+        let name = parts[0];
+        let nisn = parts[1] || '';
+        let rombel = parts[2] || '';
+
+        if (/^\d{8,12}$/.test(parts[0]) && parts[1]) {
+          nisn = parts[0];
+          name = parts[1];
+          rombel = parts[2] || '';
+        }
+
+        const existing = appState.students.find(s => normalizeStudentName(s.name) === normalizeStudentName(name));
+        if (existing) {
+          if (nisn) existing.nisn = nisn;
+          if (rombel && ALL_ROMBELS.includes(rombel)) {
+            existing.rombel = rombel;
+            existing.jenjang = getJenjangFromRombel(rombel);
+          }
+          updated++;
+        } else {
+          const validRombel = ALL_ROMBELS.includes(rombel) ? rombel : ALL_ROMBELS[0];
+          appState.students.push({
+            id: 'S' + Date.now() + '_' + added,
+            name,
+            nisn,
+            jenjang: getJenjangFromRombel(validRombel),
+            rombel: validRombel
+          });
+          added++;
+        }
+      });
+
+      saveState();
+      updateKPI();
+      renderStudentsTable();
+      renderInputStudentList();
+      closeModal('modal-import');
+      showToast(`Impor selesai: ${updated} siswa diperbarui, ${added} siswa ditambahkan.`);
+    }
+
+    /* =========================================================================
+       13. TAB 4 — SUB 3: PENGATURAN KURIKULUM & PEJABAT PENGESAHAN
+       ========================================================================= */
+    function renderSettingsForm() {
+      const s = appState.settings;
+      document.getElementById('set-semester').value = s.semester;
+      document.getElementById('set-tahun').value = s.tahunPelajaran;
+      document.getElementById('set-tanggal').value = s.tanggalRapor;
+      document.getElementById('set-metode').value = s.metodeBelajar;
+      document.getElementById('set-kepala').value = s.kepalaMadrasah;
+      document.getElementById('set-koordinator').value = s.koordinatorQuran;
+      document.getElementById('set-guru').value = s.guruMapel;
+
+      document.getElementById('curriculum-settings-list').innerHTML = ['VII', 'VIII', 'IX'].map(jenjang => {
+        const cur = appState.curriculum[jenjang] || DEFAULT_CURRICULUM[jenjang];
+        return `
+          <div style="border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; background:#f8fafc;">
+            <strong style="display:block; margin-bottom:8px; color:var(--primary-dark);">Jenjang Kelas ${jenjang}</strong>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Target Pembelajaran FASIH</label>
+                <input type="text" id="cur-${jenjang}-fasih-target" class="form-control" value="${esc(cur.fasihTarget)}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Default Capaian Akhir FASIH</label>
+                <input type="text" id="cur-${jenjang}-fasih-cap" class="form-control" value="${esc(cur.fasihDefaultCapaian)}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Target Pembelajaran HAFALAN</label>
+                <input type="text" id="cur-${jenjang}-hafalan-target" class="form-control" value="${esc(cur.hafalanTarget)}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Default Capaian Akhir HAFALAN</label>
+                <input type="text" id="cur-${jenjang}-hafalan-cap" class="form-control" value="${esc(cur.hafalanDefaultCapaian)}" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveCurriculumSettings() {
+      appState.settings.semester = document.getElementById('set-semester').value;
+      appState.settings.tahunPelajaran = document.getElementById('set-tahun').value.trim();
+      appState.settings.tanggalRapor = document.getElementById('set-tanggal').value.trim();
+      appState.settings.metodeBelajar = document.getElementById('set-metode').value.trim();
+      appState.settings.kepalaMadrasah = document.getElementById('set-kepala').value.trim();
+      appState.settings.koordinatorQuran = document.getElementById('set-koordinator').value.trim();
+      appState.settings.guruMapel = document.getElementById('set-guru').value.trim();
+
+      ['VII', 'VIII', 'IX'].forEach(jenjang => {
+        appState.curriculum[jenjang] = {
+          fasihTarget: document.getElementById(`cur-${jenjang}-fasih-target`).value.trim(),
+          fasihDefaultCapaian: document.getElementById(`cur-${jenjang}-fasih-cap`).value.trim(),
+          hafalanTarget: document.getElementById(`cur-${jenjang}-hafalan-target`).value.trim(),
+          hafalanDefaultCapaian: document.getElementById(`cur-${jenjang}-hafalan-cap`).value.trim()
+        };
+      });
+
+      saveState();
+      updateKPI();
+      if (selectedStudentId) loadStudentIntoEditor(selectedStudentId);
+      showToast('Pengaturan kurikulum & pejabat pengesahan tersimpan.');
+    }
+
+    /* =========================================================================
+       14. TAB 4 — SUB 4: REKAP KOORDINATOR (EKSPOR HALAQAH & SMART MERGE),
+           LOGO KOP (PNG/BAWAAN) & BACKUP/RESTORE JSON
+       ========================================================================= */
+    function downloadJSONObject(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function hasFilledGradeData(g) {
+      if (!g || typeof g !== 'object') return false;
+      if (String(g.fasihNilai ?? '').trim() !== '') return true;
+      if (String(g.hafalanNilai ?? '').trim() !== '') return true;
+      if (String(g.fasihDesc ?? '').trim() !== '') return true;
+      if (String(g.hafalanDesc ?? '').trim() !== '') return true;
+      return false;
+    }
+
+    // Ekspor khusus 1 Halaqah untuk dikirim ke Koordinator Qur'an
+    function exportSingleHalaqahSubmission(halaqahId) {
+      const hal = appState.halaqahs.find(h => h.id === halaqahId);
+      if (!hal) return;
+
+      const idSet = new Set(hal.studentIds || []);
+      const subStudents = appState.students.filter(s => idSet.has(s.id));
+      const subGrades = {};
+      subStudents.forEach(s => {
+        if (appState.grades[s.id]) {
+          subGrades[s.id] = appState.grades[s.id];
+        }
+      });
+
+      const payload = {
+        fileType: 'erapor_halaqah_submission',
+        exportedAt: new Date().toISOString(),
+        semester: appState.settings.semester,
+        tahunPelajaran: appState.settings.tahunPelajaran,
+        halaqahs: [hal],
+        students: subStudents,
+        grades: subGrades
+      };
+
+      const fname = `Setoran_Halaqah_${sanitizeFileSlug(hal.name)}_${sanitizeFileSlug(hal.teacher)}.json`;
+      downloadJSONObject(payload, fname);
+      showToast(`File setoran "${hal.name}" (${Object.keys(subGrades).length} nilai siswa) siap dikirim ke Koordinator.`);
+    }
+
+    // Ekspor seluruh halaqah & nilai yang sudah diisi oleh guru saat ini
+    function exportMyGradedSubmission() {
+      const filledGrades = {};
+      const involvedIds = new Set();
+
+      Object.entries(appState.grades).forEach(([sid, g]) => {
+        if (hasFilledGradeData(g)) {
+          filledGrades[sid] = g;
+          involvedIds.add(sid);
+        }
+      });
+
+      appState.halaqahs.forEach(h => {
+        (h.studentIds || []).forEach(sid => {
+          involvedIds.add(sid);
+          if (appState.grades[sid]) filledGrades[sid] = appState.grades[sid];
+        });
+      });
+
+      if (Object.keys(filledGrades).length === 0 && appState.halaqahs.length === 0) {
+        showToast('Belum ada nilai atau halaqah yang diisi untuk diekspor.', true);
+        return;
+      }
+
+      const subStudents = appState.students.filter(s => involvedIds.has(s.id));
+      const firstTeacher = appState.halaqahs[0]?.teacher || appState.settings.guruMapel || 'Guru';
+
+      const payload = {
+        fileType: 'erapor_halaqah_submission',
+        exportedAt: new Date().toISOString(),
+        semester: appState.settings.semester,
+        tahunPelajaran: appState.settings.tahunPelajaran,
+        halaqahs: appState.halaqahs,
+        students: subStudents,
+        grades: filledGrades
+      };
+
+      const fname = `Setoran_Nilai_${sanitizeFileSlug(firstTeacher)}_${new Date().toISOString().slice(0, 10)}.json`;
+      downloadJSONObject(payload, fname);
+      showToast(`File setoran guru berhasil diunduh (${Object.keys(filledGrades).length} nilai siswa).`);
+    }
+
+    // Smart Merge Multi-File JSON di Laptop Koordinator Qur'an (Anti-Timpa)
+    async function mergeTeacherJSONFiles(inputEl) {
+      const files = [...(inputEl.files || [])];
+      if (!files.length) return;
+
+      const byId = new Map(appState.students.map(s => [s.id, s]));
+      const byNisn = new Map(appState.students.filter(s => s.nisn).map(s => [String(s.nisn).trim(), s]));
+      const byName = new Map(appState.students.map(s => [normalizeStudentName(s.name), s]));
+
+      const resolveTargetStudent = (srcStu, fallbackId) => {
+        if (srcStu) {
+          if (srcStu.nisn && byNisn.has(String(srcStu.nisn).trim())) {
+            return byNisn.get(String(srcStu.nisn).trim());
+          }
+          const nKey = normalizeStudentName(srcStu.name);
+          if (nKey && byName.has(nKey)) {
+            return byName.get(nKey);
+          }
+          if (srcStu.id && byId.has(srcStu.id)) {
+            return byId.get(srcStu.id);
+          }
+        }
+        if (fallbackId && byId.has(fallbackId)) {
+          return byId.get(fallbackId);
+        }
+        return null;
+      };
+
+      const readFileText = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve({ name: file.name, text: e.target.result });
+        reader.onerror = () => reject(new Error(file.name));
+        reader.readAsText(file);
+      });
+
+      let mergedFilesCount = 0;
+      let mergedGradesCount = 0;
+      let mergedHalaqahCount = 0;
+      const mergedNames = [];
+      const failedNames = [];
+
+      try {
+        const results = await Promise.all(files.map(readFileText));
+
+        results.forEach(({ name, text }) => {
+          try {
+            const parsed = JSON.parse(text);
+            if (!parsed || typeof parsed !== 'object') {
+              failedNames.push(name);
+              return;
+            }
+
+            const srcStudentMap = new Map();
+            if (Array.isArray(parsed.students)) {
+              parsed.students.forEach(st => {
+                if (st && st.id) srcStudentMap.set(st.id, st);
+              });
+            }
+
+            const isSubmission = parsed.fileType === 'erapor_halaqah_submission';
+            const srcGrades = parsed.grades && typeof parsed.grades === 'object' ? parsed.grades : {};
+            let fileGradesMerged = 0;
+
+            Object.entries(srcGrades).forEach(([srcId, gradeObj]) => {
+              // Hanya gabungkan nilai yang benar-benar terisi agar data kosong tidak menimpa nilai guru lain
+              if (!hasFilledGradeData(gradeObj) && !isSubmission) return;
+              if (!gradeObj || typeof gradeObj !== 'object') return;
+
+              const targetStu = resolveTargetStudent(srcStudentMap.get(srcId), srcId);
+              if (!targetStu) return;
+
+              if (hasFilledGradeData(gradeObj) || !hasFilledGradeData(appState.grades[targetStu.id])) {
+                appState.grades[targetStu.id] = gradeObj;
+                mergedGradesCount++;
+                fileGradesMerged++;
+              }
+            });
+
+            // Gabungkan kelompok halaqah guru (termasuk pemetaan ID siswa yang akurat)
+            const srcHalaqahs = Array.isArray(parsed.halaqahs) ? parsed.halaqahs : [];
+            srcHalaqahs.forEach(srcHal => {
+              if (!srcHal || !srcHal.name) return;
+              const mappedIds = [...new Set(
+                (srcHal.studentIds || [])
+                  .map(sid => resolveTargetStudent(srcStudentMap.get(sid), sid)?.id)
+                  .filter(Boolean)
+              )];
+
+              const existingIdx = appState.halaqahs.findIndex(h =>
+                h.id === srcHal.id ||
+                (normalizeStudentName(h.name) === normalizeStudentName(srcHal.name) &&
+                 normalizeStudentName(h.teacher) === normalizeStudentName(srcHal.teacher))
+              );
+
+              const cleanHal = {
+                id: existingIdx >= 0 ? appState.halaqahs[existingIdx].id : (srcHal.id || ('HAL_' + Date.now() + '_' + mergedHalaqahCount)),
+                name: srcHal.name,
+                teacher: srcHal.teacher || appState.settings.guruMapel,
+                jenjang: srcHal.jenjang || 'VII',
+                studentIds: mappedIds
+              };
+
+              if (existingIdx >= 0) {
+                appState.halaqahs[existingIdx] = cleanHal;
+              } else {
+                appState.halaqahs.push(cleanHal);
+              }
+              mergedHalaqahCount++;
+            });
+
+            mergedFilesCount++;
+            mergedNames.push(`${name} (${fileGradesMerged} nilai)`);
+          } catch (e) {
+            failedNames.push(name);
+          }
+        });
+
+        saveState();
+        initUIState();
+
+        const reportBox = document.getElementById('merge-report-box');
+        if (reportBox) {
+          reportBox.style.display = 'block';
+          reportBox.innerHTML = `
+            <strong>Rekap Penggabungan Berhasil!</strong><br />
+            • File diproses: <strong>${mergedFilesCount}</strong> file guru${failedNames.length ? ` (<span style="color:#b91c1c;">${failedNames.length} file tidak valid</span>)` : ''}<br />
+            • Nilai siswa tergabung/diperbarui: <strong>${mergedGradesCount}</strong> siswa<br />
+            • Kelompok halaqah disinkronkan: <strong>${mergedHalaqahCount}</strong> halaqah<br />
+            <div style="margin-top:4px; color:#334155;">File: ${mergedNames.map(esc).join(' • ')}</div>
+          `;
+        }
+
+        showToast(`Berhasil menggabungkan ${mergedGradesCount} nilai dari ${mergedFilesCount} file guru!`);
+      } catch (err) {
+        showToast('Terjadi kendala saat membaca salah satu file JSON.', true);
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    function renderLogoCards() {
+      const leftThumb = document.getElementById('logo-preview-left');
+      const rightThumb = document.getElementById('logo-preview-right');
+      const headerLogo = document.getElementById('header-brand-logo');
+
+      if (leftThumb) leftThumb.innerHTML = getLogoMarkup('left');
+      if (rightThumb) rightThumb.innerHTML = getLogoMarkup('right');
+      if (headerLogo) headerLogo.innerHTML = getLogoMarkup('left');
+
+      const stLeft = document.getElementById('logo-status-left');
+      const stRight = document.getElementById('logo-status-right');
+      if (stLeft) {
+        stLeft.textContent = appState.settings.logoLeft
+          ? 'Logo kustom (PNG/JPG) aktif.'
+          : 'Logo resmi Al Ishlah terpasang.';
+      }
+      if (stRight) {
+        stRight.textContent = appState.settings.logoRight
+          ? 'Logo kustom (PNG/JPG) aktif.'
+          : "Logo resmi 'Ilman Wa Ruuhan terpasang.";
+      }
+    }
+
+    function handleLogoUpload(side, inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        showToast('Ukuran gambar maksimal 1,5 MB agar penyimpanan offline tetap ringan.', true);
+        inputEl.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        if (side === 'left') appState.settings.logoLeft = e.target.result;
+        else appState.settings.logoRight = e.target.result;
+        saveState();
+        renderLogoCards();
+        showToast(`Logo ${side === 'left' ? 'Kiri' : 'Kanan'} berhasil diperbarui.`);
+      };
+      reader.readAsDataURL(file);
+      inputEl.value = '';
+    }
+
+    function resetLogo(side) {
+      if (side === 'left') appState.settings.logoLeft = '';
+      else appState.settings.logoRight = '';
+      saveState();
+      renderLogoCards();
+      showToast(`Logo ${side === 'left' ? 'Kiri' : 'Kanan'} dikembalikan ke bawaan.`);
+    }
+
+    function exportBackupJSON() {
+      downloadJSONObject(
+        appState,
+        `Backup_Penuh_eRapor_Quran_Al_Ishlah_${new Date().toISOString().slice(0, 10)}.json`
+      );
+      showToast('File backup penuh JSON berhasil diunduh.');
+    }
+
+    function importBackupJSON(inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.students)) {
+            showToast('Format file backup JSON tidak valid.', true);
+            return;
+          }
+          appState = {
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            curriculum: {
+              VII: { ...DEFAULT_CURRICULUM.VII, ...(parsed.curriculum?.VII || {}) },
+              VIII: { ...DEFAULT_CURRICULUM.VIII, ...(parsed.curriculum?.VIII || {}) },
+              IX: { ...DEFAULT_CURRICULUM.IX, ...(parsed.curriculum?.IX || {}) }
+            },
+            students: parsed.students,
+            grades: parsed.grades || {},
+            halaqahs: parsed.halaqahs || []
+          };
+          saveState();
+          initUIState();
+          showToast('Data backup penuh berhasil dipulihkan!');
+        } catch (err) {
+          showToast('Gagal membaca file backup JSON.', true);
+        }
+      };
+      reader.readAsText(file);
+      inputEl.value = '';
+    }
+
+    function confirmResetApp() {
+      openConfirmModal(
+        'Reset Seluruh Data Aplikasi',
+        'Semua nilai, kelompok halaqah, dan logo kustom akan dihapus lalu dikembalikan ke database awal 287 siswa resmi. Lanjutkan?',
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          appState = {
+            settings: { ...DEFAULT_SETTINGS },
+            curriculum: JSON.parse(JSON.stringify(DEFAULT_CURRICULUM)),
+            students: buildDefaultStudents(),
+            grades: {},
+            halaqahs: []
+          };
+          selectedStudentId = null;
+          saveState();
+          initUIState();
+          showToast('Aplikasi telah direset ke data awal.');
+        }
+      );
+    }
+
+    /* =========================================================================
+       15. INISIALISASI APLIKASI
+       ========================================================================= */
+    function initUIState() {
+      populateRombelSelect('input-filter-rombel', 'ALL', true);
+      populateRombelSelect('preview-rombel', 'ALL', false);
+      populateRombelSelect('ledger-rombel', 'ALL', true);
+      populateRombelSelect('db-filter-rombel', 'ALL', true);
+      populateHalaqahSelects();
+
+      const ledgerSz = Number(appState.settings.ledgerFontSize) || 12.5;
+      document.documentElement.style.setProperty('--ledger-font-size', ledgerSz + 'px');
+      document.getElementById('ledger-font-slider').value = ledgerSz;
+      document.getElementById('ledger-font-label').textContent = `${ledgerSz} px`;
+
+      renderLogoCards();
+      syncQuickStyleControls();
+      updateKPI();
+      renderInputStudentList();
+      renderHalaqahTable();
+      renderStudentsTable();
+      renderSettingsForm();
+      renderLedgerTable();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initUIState();
+      window.addEventListener('resize', applyMobilePreviewScale);
+    });
+  </script>
+</body>
+</html>
